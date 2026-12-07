@@ -11,11 +11,12 @@ const fs = require('fs');
 const { sha, isDuplicate, historyEntry, NAMES } = require('./fingerprint');
 const { verifyBank, solveQuestion, answerMatches, bankFromHtml, QUANT_TOPICS, REASON_TOPICS } = require('./verify_questions');
 
-const GENERATOR_VERSION = '2.1.0';
+const GENERATOR_VERSION = '2.2.0';
 function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 let rng;
 const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
+const gcd=(a,b)=> b===0?Math.abs(a):gcd(b,a%b);
 const pick=a=>a[Math.floor(rng()*a.length)];
 const shuffle=a=>{ const x=[...a]; for(let i=x.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; };
 const fmt=n=> Number.isInteger(n)?String(n):String(Math.round(n*100)/100);
@@ -2493,22 +2494,269 @@ const seatingFamilies = [
   ()=>seatingQ('circular-outside'),
 ];
 
+/* ================= Paper-pattern families (IBPS RRB Clerk Prelims, 6 Dec 2025 S1 style) ================= */
+const paperSimplificationFamilies = [
+  ()=>{ const k=ri(3,9); const A=pick([12,15,20,25,30,35,40,44,45,60]); const B=pick([200,300,400,500,600,750,800,1000]); const part=A*B/100; if(!Number.isInteger(part)) return null; const C=part+k**3;
+    return buildQ(Q,'Simplification',`${A}% of ${B} + ?³ = ${C}. Find the value of ?.`, fmt(k), numOptions(k,[1,-1,2,-2]).slice(1),
+      `Step 1: ${A}% of ${B} = ${A} × ${B} ÷ 100 = ${part}. Step 2: ?³ = ${C} − ${part} = ${k**3}. Step 3: ? = cube root of ${k**3} = ${k}. Therefore, the answer is ${k}.`,
+      `simplification:paper-pct-cube-${A}-${B}-${k}`,'difficult'); },
+  ()=>{ const k=ri(9,25); const B=ri(6,24), C=ri(3,9), A=ri(20,180); const D=k*k+A-B*C; if(D<=0) return null;
+    return buildQ(Q,'Simplification',`?² + ${A} − ${B} × ${C} = ${D}. Find the value of ?.`, fmt(k), numOptions(k,[1,-1,2,-2]).slice(1),
+      `Step 1: ${B} × ${C} = ${B*C}. Step 2: ?² = ${D} + ${B*C} − ${A} = ${k*k}. Step 3: ? = square root of ${k*k} = ${k}. Therefore, the answer is ${k}.`,
+      `simplification:paper-sq-mixed-${k}-${A}-${B}-${C}`,'difficult'); },
+  ()=>{ const k=ri(12,30); const A=pick([10,15,20,25,30,40,50]), B=pick([200,300,400,600,800]); const p1=A*B/100; const C=pick([10,20,25,40,50]), D=pick([120,160,200,240,300,400]); const p2=C*D/100; const E=k*k-p1-p2; if(!Number.isInteger(p1)||!Number.isInteger(p2)||E<=0||E>80) return null;
+    return buildQ(Q,'Simplification',`${A}% of ${B} + ${C}% of ${D} + ${E} = (?)². Find the value of ?.`, fmt(k), numOptions(k,[1,-1,2,-2]).slice(1),
+      `Step 1: ${A}% of ${B} = ${p1} and ${C}% of ${D} = ${p2}. Step 2: (?)² = ${p1} + ${p2} + ${E} = ${k*k}. Step 3: ? = square root of ${k*k} = ${k}. Therefore, the answer is ${k}.`,
+      `simplification:paper-pct-sum-sq-${A}-${B}-${C}-${D}-${k}`,'difficult'); },
+  ()=>{ const k=ri(6,40); const a=pick([1.3,1.7,2.3,3.1,1.5,2.5]); const b=pick([6.5,4.5,3.5,2.5,5.5]); const total100=Math.round(k*a*b*100); const ds=[50,65,75,95,100,125,150,195,200,225,250,300].filter(d=>total100%d===0); if(!ds.length) return null; const d=pick(ds); const c=total100/d/100;
+    return buildQ(Q,'Simplification',`? × ${fmt(a)} × ${fmt(b)} = ${fmt(c)} × ${d}. Find the value of ?.`, fmt(k), numOptions(k,[1,-1,2,-2]).slice(1),
+      `Step 1: Right side = ${fmt(c)} × ${d} = ${fmt(c*d)}. Step 2: ? × ${fmt(a)} × ${fmt(b)} = ? × ${fmt(a*b)} = ${fmt(c*d)}. Step 3: ? = ${fmt(c*d)} ÷ ${fmt(a*b)} = ${k}. Therefore, the answer is ${k}.`,
+      `simplification:paper-decimal-product-${k}-${a}-${b}-${d}`,'difficult'); },
+  ()=>{ const k=ri(4,10); const B=pick([8.5,12.5,17,25,34,6.25,4.25]); const A=B*(2**k);
+    return buildQ(Q,'Simplification',`${fmt(A)} ÷ ${fmt(B)} = 2^?. Find the value of ?.`, fmt(k), numOptions(k,[1,-1,2,-2]).slice(1),
+      `Step 1: First divide the left side: ${fmt(A)} ÷ ${fmt(B)} = ${2**k}. Step 2: Now write ${2**k} as a power of 2: ${2**k} = 2^${k}. Step 3: Comparing 2^? with 2^${k}, the exponents must be equal, so ? = ${k}. Therefore, the answer is ${k}.`,
+      `simplification:paper-power2-${k}-${B}`,'difficult'); },
+  ()=>{ const a=pick([4,6,8,10,12]), b=pick([6,9,12,15]), T=pick([120,150,180,200,240,300]); const m=pick([2,3]); const frac=pick([{w:'three-fourth',f:3/4},{w:'two-third',f:2/3},{w:'half',f:1/2},{w:'',f:1}]); const ans=T*m*frac.f; if(!Number.isInteger(ans)) return null;
+    const stem = frac.w ? `The total cost of ${a} pens and ${b} pencils is Rs. ${T}. What will be ${frac.w} of the total cost of ${a*m} pens and ${b*m} pencils?` : `The total cost of ${a} pens and ${b} pencils is Rs. ${T}. What is the total cost of ${a*m} pens and ${b*m} pencils?`;
+    return buildQ(Q,'Simplification',stem, fmt(ans), numOptions(ans,[10,-10,20,-20]).slice(1),
+      `Step 1: Notice that ${a*m} pens and ${b*m} pencils are exactly ${m} times the given ${a} pens and ${b} pencils. Step 2: So their total cost is also ${m} times: ${m} × Rs. ${T} = Rs. ${T*m}. Step 3: The required value is ${frac.w?frac.w+' of Rs. ':''}${T*m}, which equals Rs. ${ans}. Therefore, the answer is ${ans}.`,
+      `simplification:paper-pens-scale-${a}-${b}-${T}-${m}-${frac.w||'full'}`,'difficult'); },
+];
+const paperNumberSeriesFamilies = [
+  ()=>{ const A=ri(2,30), B=ri(1,9), C=ri(1,4); const terms=[0,1,2,3,4,5].map(i=>A+B*i+C*i*i); const j=ri(1,4); const delta=pick([2,3,4,5,6,7,8,9])*(Math.random()<0.5?-1:1); const shown=terms.slice(); shown[j]+=delta; if(shown[j]<=0) return null;
+    const wrong=shown[j]; const others=shown.filter((_,i)=>i!==j); const distractors=shuffle(others).slice(0,3).map(String);
+    return buildQ(Q,'Number Series',`Find the wrong number in the series: ${shown.join(', ')}`, fmt(wrong), distractors,
+      `Step 1: Check the differences between consecutive terms: ${shown.slice(1).map((t,i)=>t-shown[i]).join(', ')}. Step 2: The correct series follows a pattern where the second differences are constant (${2*C}), giving the series ${terms.join(', ')}. Step 3: The term ${wrong} breaks this pattern, so it is the wrong number. Therefore, the answer is ${wrong}.`,
+      `series:paper-wrong-quadratic-${A}-${B}-${C}-${j}-${delta}`,'difficult'); },
+  ()=>{ const start=ri(40,220); const r0=ri(2,4); const terms=[start]; for(let i=0;i<5;i++){ const r=r0+i; terms.push(terms[i] + (i%2===0? r*r : -r*r)); } const ans=terms[5]; const shown=terms.slice(0,5);
+    return buildQ(Q,'Number Series',`Find the next number in the series: ${shown.join(', ')}, ?`, fmt(ans), numOptions(ans,[2,-2,4,-4]).slice(1),
+      `Step 1: Differences: ${shown.slice(1).map((t,i)=>t-shown[i]).join(', ')}. Step 2: The differences are squares with alternating signs: +${r0}², −${r0+1}², +${r0+2}², −${r0+3}². Step 3: Next difference = +${r0+4}² = ${(r0+4)**2}, so next term = ${shown[4]} + ${(r0+4)**2} = ${ans}. Therefore, the answer is ${ans}.`,
+      `series:paper-alt-square-diffs-${start}-${r0}`,'difficult'); },
+  ()=>{ const primes=[2,3,5,7,11,13,17,19,23,29,31]; const start=ri(60,240); const p0=ri(1,4); const terms=[start]; for(let i=0;i<5;i++){ terms.push(terms[i] + (i%2===0? primes[p0+i] : -primes[p0+i])); } const ans=terms[5]; const shown=terms.slice(0,5);
+    return buildQ(Q,'Number Series',`Find the next number in the series: ${shown.join(', ')}, ?`, fmt(ans), numOptions(ans,[2,-2,4,-4]).slice(1),
+      `Step 1: Differences: ${shown.slice(1).map((t,i)=>t-shown[i]).join(', ')}. Step 2: The differences are prime numbers with alternating signs: +${primes[p0]}, −${primes[p0+1]}, +${primes[p0+2]}, −${primes[p0+3]}. Step 3: Next difference = +${primes[p0+4]}, so next term = ${shown[4]} + ${primes[p0+4]} = ${ans}. Therefore, the answer is ${ans}.`,
+      `series:paper-alt-prime-diffs-${start}-${p0}`,'difficult'); },
+];
+function diCarsTable(){
+  const vals = shuffle([120,160,180,200,240,260,300,320,360,400,420,480]).slice(0,8);
+  const data = {A:{cars:vals[0],scooters:vals[1]},B:{cars:vals[2],scooters:vals[3]},C:{cars:vals[4],scooters:vals[5]},D:{cars:vals[6],scooters:vals[7]}};
+  const text = `The table shows the number of cars and scooters sold by four companies A, B, C and D. A: Cars ${data.A.cars}, Scooters ${data.A.scooters}. B: Cars ${data.B.cars}, Scooters ${data.B.scooters}. C: Cars ${data.C.cars}, Scooters ${data.C.scooters}. D: Cars ${data.D.cars}, Scooters ${data.D.scooters}.`;
+  return {data, text};
+}
+function diMfTable(){
+  const vals = shuffle([60,75,80,90,100,120,125,140,150,160,180,200,240,250,300]).slice(0,8);
+  const data = {A:{males:vals[0],females:vals[1]},B:{males:vals[2],females:vals[3]},C:{males:vals[4],females:vals[5]},D:{males:vals[6],females:vals[7]}};
+  const text = `The table shows the number of males and females in four companies A, B, C and D. A: Males ${data.A.males}, Females ${data.A.females}. B: Males ${data.B.males}, Females ${data.B.females}. C: Males ${data.C.males}, Females ${data.C.females}. D: Males ${data.D.males}, Females ${data.D.females}.`;
+  return {data, text};
+}
+const paperPercentageFamilies = [
+  ()=>{ const {data,text}=diCarsTable(); const X=pick(['A','B','C','D']); const p=pick([10,20,25,30,40]); const ans=data[X].cars*(100-p)/100; if(!Number.isInteger(ans)) return null;
+    return buildQ(Q,'Percentage',`${text} Out of the total cars sold by ${X}, ${p}% of the cars are defective. Find the number of non-defective cars sold by ${X}.`, fmt(ans), numOptions(ans,[10,-10,20,-20]).slice(1),
+      `Step 1: Cars sold by ${X} = ${data[X].cars}. Step 2: Defective cars = ${p}% of ${data[X].cars} = ${data[X].cars*p/100}. Step 3: Non-defective cars = ${data[X].cars} − ${data[X].cars*p/100} = ${ans}. Therefore, the answer is ${ans}.`,
+      `percentage:paper-di-defective-${X}-${p}-${data.A.cars}-${data.B.cars}-${data.C.cars}-${data.D.cars}`,'difficult'); },
+  ()=>{ const {data,text}=diCarsTable(); const pairs=[['A','B'],['C','D'],['B','D'],['D','A'],['A','D'],['C','B']]; const [X,Y]=pick(pairs); const ans=data[X].scooters/data[Y].cars*100; if(!Number.isInteger(ans)||ans<20||ans>400) return null;
+    return buildQ(Q,'Percentage',`${text} Scooters sold by ${X} is what percentage of the cars sold by ${Y}?`, fmt(ans), numOptions(ans,[5,-5,10,-10]).slice(1),
+      `Step 1: Scooters sold by ${X} = ${data[X].scooters} and cars sold by ${Y} = ${data[Y].cars}. Step 2: Required percentage = ${data[X].scooters} ÷ ${data[Y].cars} × 100. Step 3: Percentage = ${ans}%. Therefore, the answer is ${ans}.`,
+      `percentage:paper-di-scooter-pct-${X}-${Y}-${data[X].scooters}-${data[Y].cars}`,'difficult'); },
+  ()=>{ const {data,text}=diMfTable(); const pairs=[['C','D'],['A','B'],['B','D'],['D','C'],['A','D']]; const [X,Y]=pick(pairs); const ans=data[X].males/data[Y].males*100; if(!Number.isInteger(ans)||ans<20||ans>400) return null;
+    return buildQ(Q,'Percentage',`${text} Males in company ${X} is what percentage of males in company ${Y}?`, fmt(ans), numOptions(ans,[5,-5,10,-10]).slice(1),
+      `Step 1: Males in company ${X} = ${data[X].males} and males in company ${Y} = ${data[Y].males}. Step 2: Required percentage = ${data[X].males} ÷ ${data[Y].males} × 100. Step 3: Percentage = ${ans}%. Therefore, the answer is ${ans}.`,
+      `percentage:paper-di-males-pct-${X}-${Y}-${data[X].males}-${data[Y].males}`,'difficult'); },
+  ()=>{ const N=pick([10000,12000,15000,20000,25000,40000]); const P=pick([5,10,12,15,20]); const Qp=pick([5,10,20,25]); const ans=N*(100+P)/100*(100-Qp)/100; if(!Number.isInteger(ans)) return null;
+    return buildQ(Q,'Percentage',`The population of a town increases by ${P}% in the first year and decreases by ${Qp}% in the next year. If the present population is ${N}, find the population after two years.`, fmt(ans), numOptions(ans,[100,-100,200,-200]).slice(1),
+      `Step 1: Population after the first year = ${N} × ${100+P} ÷ 100 = ${N*(100+P)/100}. Step 2: Population after the second year = ${N*(100+P)/100} × ${100-Qp} ÷ 100. Step 3: Population = ${ans}. Therefore, the answer is ${ans}.`,
+      `percentage:paper-population-${N}-${P}-${Qp}`,'difficult'); },
+];
+const paperAverageFamilies = [
+  ()=>{ const {data,text}=diCarsTable(); const sum=data.A.scooters+data.B.scooters+data.C.scooters+data.D.scooters; if(sum%4!==0) return null; const ans=sum/4;
+    return buildQ(Q,'Average',`${text} Find the average number of scooters sold by all the companies.`, fmt(ans), numOptions(ans,[5,-5,10,-10]).slice(1),
+      `Step 1: Total scooters sold = ${data.A.scooters} + ${data.B.scooters} + ${data.C.scooters} + ${data.D.scooters} = ${sum}. Step 2: Number of companies = 4. Step 3: Average = ${sum} ÷ 4 = ${ans}. Therefore, the answer is ${ans}.`,
+      `average:paper-di-scooters-${data.A.scooters}-${data.B.scooters}-${data.C.scooters}-${data.D.scooters}`,'difficult'); },
+  ()=>{ const {data,text}=diMfTable(); const sum=data.A.males+data.B.males+data.C.males; if(sum%3!==0) return null; const ans=sum/3;
+    return buildQ(Q,'Average',`${text} Find the average number of males in companies A, B and C.`, fmt(ans), numOptions(ans,[5,-5,10,-10]).slice(1),
+      `Step 1: Males in A, B and C are ${data.A.males}, ${data.B.males} and ${data.C.males}. Step 2: Total = ${data.A.males} + ${data.B.males} + ${data.C.males} = ${sum}. Step 3: Average = ${sum} ÷ 3 = ${ans}. Therefore, the answer is ${ans}.`,
+      `average:paper-di-males-${data.A.males}-${data.B.males}-${data.C.males}`,'difficult'); },
+  ()=>{ const A1=pick([28,35,42,49,56]), B1=pick([36,45,54,63,72]); const Y=pick([4,5,6,7,8]); if(A1<=Y||B1<=Y) return null; const g1=gcd(A1,B1), g2=gcd(A1-Y,B1-Y); const a=A1/g1, b=B1/g1, c=(A1-Y)/g2, d=(B1-Y)/g2; if(a===c&&b===d) return null; const ask=pick(['A','B','sum']); const ans= ask==='A'?A1:ask==='B'?B1:A1+B1; const askText= ask==='sum'?'Find the sum of their present ages.':`Find the present age of ${ask}.`;
+    return buildQ(Q,'Average',`The present ages of A and B are in the ratio ${a} : ${b}, respectively. ${Y} years ago, the ratio of their ages was ${c} : ${d}. ${askText}`, fmt(ans), numOptions(ans,[2,-2,4,-4]).slice(1),
+      `Step 1: Let the present ages be ${a}x and ${b}x years. Step 2: ${Y} years ago, (${a}x − ${Y}) ÷ (${b}x − ${Y}) = ${c} ÷ ${d}, which gives x = ${g1}. Step 3: Present ages are ${A1} and ${B1} years, so the required value is ${ans}. Therefore, the answer is ${ans}.`,
+      `average:paper-ages-${A1}-${B1}-${Y}-${ask}`,'difficult'); },
+  ()=>{ const T=pick([36,44,52,60,68,76,84]); const D=pick([4,6,8,10,12]); if((T+D)%2!==0) return null; const milk=(T+D)/2;
+    return buildQ(Q,'Average',`A ${T}-litre mixture contains milk and water. The quantity of milk is ${D} litres more than that of water. Find the quantity of milk in the mixture.`, fmt(milk), numOptions(milk,[2,-2,4,-4]).slice(1),
+      `Step 1: Let the quantity of water be x litres, so milk = x + ${D} litres. Step 2: x + (x + ${D}) = ${T}, so 2x = ${T-D} and x = ${(T-D)/2}. Step 3: Milk = ${(T-D)/2} + ${D} = ${milk} litres. Therefore, the answer is ${milk}.`,
+      `average:paper-mixture-diff-${T}-${D}`,'difficult'); },
+  ()=>{ const r=pick([3,4,5,7]), q=pick([1,2,3]); if(r<=q) return null; const unit=pick([6,8,10,12]); const T=(r+q)*unit; const ans=(r-q)*unit;
+    return buildQ(Q,'Average',`A ${T}-litre mixture contains milk and water in the ratio ${r} : ${q}. How many litres of water should be added to make the ratio of milk to water 1 : 1?`, fmt(ans), numOptions(ans,[2,-2,4,-4]).slice(1),
+      `Step 1: Milk = ${T} × ${r} ÷ ${r+q} = ${r*unit} litres and water = ${T} × ${q} ÷ ${r+q} = ${q*unit} litres. Step 2: For a 1 : 1 ratio, water must equal milk, that is ${r*unit} litres. Step 3: Water to be added = ${r*unit} − ${q*unit} = ${ans} litres. Therefore, the answer is ${ans}.`,
+      `average:paper-mixture-ratio-${T}-${r}-${q}`,'difficult'); },
+  ()=>{ const avg=pick([96,104,106,112,118,124]); const ans=avg+3;
+    return buildQ(Q,'Average',`The average of three consecutive even numbers is ${avg}. Find the average of the second largest and the largest of these numbers.`, fmt(ans), numOptions(ans,[2,-2,4,-4]).slice(1),
+      `Step 1: The middle number equals the average, so the numbers are ${avg-2}, ${avg} and ${avg+2}. Step 2: The second largest and largest are ${avg} and ${avg+2}. Step 3: Their average = (${avg} + ${avg+2}) ÷ 2 = ${ans}. Therefore, the answer is ${ans}.`,
+      `average:paper-consecutive-even-${avg}`,'difficult'); },
+];
+const paperProfitLossFamilies = [
+  ()=>{ const X=pick([2000,3000,4000,5000,6000]), Y=pick([3000,4000,5000,6000,8000]); const mo=pick([3,4,6,8]); const who=pick(['A','B']); const act=pick(['withdrew','added']); const base= who==='A'?X:Y; const Z=pick([500,1000,1500,2000]); if(act==='withdrew'&&Z>=base) return null;
+    let capA=X*12, capB=Y*12; if(who==='A') capA = act==='withdrew'? X*mo+(X-Z)*(12-mo) : X*mo+(X+Z)*(12-mo); else capB = act==='withdrew'? Y*mo+(Y-Z)*(12-mo) : Y*mo+(Y+Z)*(12-mo);
+    const g=gcd(capA,capB); const unit=pick([100,200,250,500]); const P=(capA+capB)/g*unit; const ask=pick(['A','B']); const ans=P*(ask==='A'?capA:capB)/(capA+capB); if(!Number.isInteger(ans)) return null;
+    return buildQ(Q,'Profit & Loss',`A and B started a business with investments of Rs. ${X} and Rs. ${Y} respectively. After ${mo} months, ${who} ${act} Rs. ${Z}. If the total profit at the end of the year is Rs. ${P}, find ${ask}'s share of the profit.`, fmt(ans), numOptions(ans,[100,-100,200,-200]).slice(1),
+      `Step 1: Capital-months of A = ${capA} and of B = ${capB}, so the profit ratio is ${capA/g} : ${capB/g}. Step 2: Total ratio parts = ${capA/g} + ${capB/g} = ${(capA+capB)/g}. Step 3: ${ask}'s share = ${P} × ${ask==='A'?capA/g:capB/g} ÷ ${(capA+capB)/g} = Rs. ${ans}. Therefore, the answer is ${ans}.`,
+      `profitloss:paper-partnership-${X}-${Y}-${mo}-${who}-${act}-${Z}-${ask}`,'difficult'); },
+];
+const paperCodingFamilies = [
+  ()=>{ const pool=shuffle(['mat','table','brown','metal','glasses','kept','under','box','river','stone','light','house','chair','door','book','pen','green','field','water','cloud']).slice(0,8);
+    const codePool=shuffle(['uy','ir','ps','ks','ko','re','ym','ef','gt','ab','cd','mn','pq','st','vw','xy','jk','lm','no','qr']).slice(0,8);
+    const map={}; pool.forEach((w,i)=>map[w]=codePool[i]);
+    const [w0,w1,w2,w3,w4,w5,w6,w7]=pool;
+    const sentences=[ [w0,w1,w2,w3], [w1,w4,w5], [w2,w4,w6,w7], [w5,w6,w0] ];
+    const sentText = sentences.map(s=>`'${s.join(' ')}' is coded as '${shuffle(s.map(w=>map[w])).join(' ')}'`).join('. ');
+    const kind=pick(['phrase2','phrase3','word','pair']);
+    let query, ans, distractors, expl;
+    if(kind==='phrase2'){ const ws=[w1,w5]; ans=ws.map(w=>map[w]).join(' '); query=`What is the code for '${ws.join(' ')}'?`;
+      distractors=shuffle([ [map[w0],map[w4]].join(' '), [map[w2],map[w6]].join(' '), [map[w5],map[w1]].join(' '), [map[w3],map[w7]].join(' ') ]).slice(0,3);
+      expl=`Step 1: Compare the sentences to find each word's code: '${w1}' appears in the first and second sentences, giving code '${map[w1]}'. Step 2: '${w5}' appears in the second and fourth sentences, giving code '${map[w5]}'. Step 3: So '${ws.join(' ')}' is coded as '${ans}'. Therefore, the answer is ${ans}.`; }
+    else if(kind==='phrase3'){ const ws=[w0,w4,w6]; ans=ws.map(w=>map[w]).join(' '); query=`What is the code for '${ws.join(' ')}'?`;
+      distractors=shuffle([ [map[w1],map[w5],map[w2]].join(' '), [map[w6],map[w0],map[w4]].join(' '), [map[w3],map[w7],map[w1]].join(' '), [map[w2],map[w4],map[w5]].join(' ') ]).slice(0,3);
+      expl=`Step 1: Compare the sentences: '${w0}' is common to the first and fourth sentences, so its code is '${map[w0]}'. Step 2: '${w4}' is common to the second and third sentences, so its code is '${map[w4]}', and '${w6}' is common to the third and fourth sentences, so its code is '${map[w6]}'. Step 3: So '${ws.join(' ')}' is coded as '${ans}'. Therefore, the answer is ${ans}.`; }
+    else if(kind==='word'){ const c=map[w4]; ans=w4; query=`Which word is coded as '${c}'?`;
+      distractors=shuffle(pool.filter(w=>w!==w4)).slice(0,3);
+      expl=`Step 1: The code '${c}' appears in the second and third sentences. Step 2: The only word common to the second and third sentences is '${w4}'. Step 3: So '${c}' is the code for '${w4}'. Therefore, the answer is ${ans}.`; }
+    else { const cs=[map[w2],map[w6]]; ans=`${w2} ${w6}`; query=`Which pair of words is coded as '${cs.join(' ')}'?`;
+      distractors=shuffle([ `${w0} ${w4}`, `${w6} ${w2}`, `${w1} ${w5}`, `${w3} ${w7}` ]).slice(0,3);
+      expl=`Step 1: '${map[w2]}' appears in the first and third sentences, whose common word is '${w2}'. Step 2: '${map[w6]}' appears in the third and fourth sentences, whose common word is '${w6}'. Step 3: So '${cs.join(' ')}' codes the pair '${ans}'. Therefore, the answer is ${ans}.`; }
+    return buildQ(R,'Coding-Decoding',`${sentText}. ${query}`, ans, distractors, expl,
+      `coding:paper-sentence-set-${kind}-${pool.join('-')}`,'difficult'); },
+];
+const paperSeriesFamilies = [
+  ()=>{ const d=pick([2,3,4]); const starts=shuffle([1,3,5,7,9,11,13,15]).slice(0,4); const triples=starts.map(st=>String.fromCharCode(64+st)+String.fromCharCode(64+st+d)+String.fromCharCode(64+st+2*d)); const oddStart=pick([2,4,6,8,10,12,14,16,18]); const odd=String.fromCharCode(64+oddStart)+String.fromCharCode(64+oddStart+d)+String.fromCharCode(64+oddStart+2*d+1); if(triples.includes(odd)) return null;
+    const opts=shuffle([...triples.slice(0,3), odd]); const shown=shuffle([...triples, odd]);
+    return buildQ(R,'Series',`Find the odd one out: ${shown.join(', ')}`, odd, triples.slice(0,3),
+      `Step 1: In ${triples[0]}, the letters increase by ${d} each time (${triples[0][0]} to ${triples[0][1]} is +${d}, ${triples[0][1]} to ${triples[0][2]} is +${d}). Step 2: The same +${d}, +${d} pattern holds for ${triples[1]}, ${triples[2]} and ${triples[3]}. Step 3: In ${odd}, the gaps are +${d} and +${2*d+1-d}, which breaks the pattern. Therefore, the answer is ${odd}.`,
+      `series:paper-odd-one-out-${d}-${odd}`,'difficult'); },
+  ()=>{ const words=['TROUBLE','COMPUTER','REASONING','QUESTION','PRACTICE','ALPHABET','MOUNTAIN','CAPTURE','GARDEN','JOURNEY','LIBRARY','MYSTERY','PICTURE','SCIENCE','WEATHER','DIAMOND','ELEPHANT','FESTIVAL']; const w=pick(words); let cnt=0; const pairList=[];
+    for(let i=0;i<w.length;i++) for(let j=i+1;j<w.length;j++) if((j-i-1)===Math.abs(w.charCodeAt(j)-w.charCodeAt(i))-1){ cnt++; pairList.push(w[i]+w[j]); }
+    if(cnt<1) return null;
+    return buildQ(R,'Series',`In the word '${w}', how many pairs of letters have the same number of letters between them in the word as in the English alphabet?`, fmt(cnt), numOptions(cnt,[1,-1,2]).slice(1),
+      `Step 1: Check every pair of letters in ${w} and compare the letters between them in the word with their distance in the alphabet. Step 2: The pairs that match are: ${pairList.join(', ')}. Step 3: There are ${cnt} such pair${cnt===1?'':'s'}. Therefore, the answer is ${cnt}.`,
+      `series:paper-letter-pairs-${w}`,'difficult'); },
+  ()=>{ const pool=shuffle(['SUN','EAT','DOG','ANT','JAM','CAT','EGG','HEN','INK','LOG','MAP','NET','OWL','PIG','RAT','SKY','TOP','VAN','WEB','YAK']).slice(0,5); const sorted=[...pool].sort(); const kind=pick(['right3','left2','letter']);
+    let query, ans, distractors, expl;
+    if(kind==='right3'){ ans=sorted[2]; query='If all the words are arranged alphabetically from left to right, which word will become third from the right end?'; distractors=sorted.filter(w=>w!==ans).slice(0,3);
+      expl=`Step 1: Arrange the words alphabetically: ${sorted.join(', ')}. Step 2: Counting from the right end: ${sorted[4]} is first, ${sorted[3]} is second and ${sorted[2]} is third. Step 3: So the third word from the right is ${ans}. Therefore, the answer is ${ans}.`; }
+    else if(kind==='left2'){ ans=sorted[1]; query='If all the words are arranged alphabetically from left to right, which word will become second from the left end?'; distractors=sorted.filter(w=>w!==ans).slice(0,3);
+      expl=`Step 1: Arrange the words alphabetically: ${sorted.join(', ')}. Step 2: The first word from the left is ${sorted[0]} and the second is ${sorted[1]}. Step 3: So the second word from the left is ${ans}. Therefore, the answer is ${ans}.`; }
+    else { ans=sorted[1][0]; query='If all the words are arranged alphabetically from left to right, what is the first letter of the word which is second from the left end?'; distractors=shuffle(sorted.filter(w=>w!==sorted[1]).map(w=>w[0])).slice(0,3);
+      expl=`Step 1: Arrange the words alphabetically: ${sorted.join(', ')}. Step 2: The second word from the left is ${sorted[1]}. Step 3: Its first letter is ${ans}. Therefore, the answer is ${ans}.`; }
+    return buildQ(R,'Series',`Five 3-letter words are given: ${pool.join(', ')}. ${query}`, ans, distractors, expl,
+      `series:paper-word-arrange-${kind}-${pool.join('-')}`,'difficult'); },
+];
+function permsOf(arr){ if(arr.length<=1) return [arr]; const out=[]; for(let i=0;i<arr.length;i++){ const rest=[...arr.slice(0,i),...arr.slice(i+1)]; for(const p of permsOf(rest)) out.push([arr[i],...p]); } return out; }
+const paperSeatingFamilies = [
+  ()=>{ const people=['A','B','C','D','E','F','G']; const ladder=['CEO','COO','GM','AGM','Manager','AM','Executive']; const order=shuffle(people); const pos=p=>order.indexOf(p);
+    const cluePool=[];
+    for(const x of people) for(const y of people){ if(x===y) continue; const d=pos(x)-pos(y);
+      if(d>0) cluePool.push({text:`${x} is ${d} designations junior to ${y}`, fn:a=>a.indexOf(x)===a.indexOf(y)+d});
+      if(d<0) cluePool.push({text:`${x} is ${-d} designations senior to ${y}`, fn:a=>a.indexOf(x)===a.indexOf(y)+d});
+      if(d===1) cluePool.push({text:`${x} is designated immediately junior to ${y}`, fn:a=>a.indexOf(x)===a.indexOf(y)+1});
+      if(Math.abs(d)===3) cluePool.push({text:`Two persons are designated between ${x} and ${y}`, fn:a=>Math.abs(a.indexOf(x)-a.indexOf(y))===3});
+      if(Math.abs(d)===2) cluePool.push({text:`One person is designated between ${x} and ${y}`, fn:a=>Math.abs(a.indexOf(x)-a.indexOf(y))===2});
+    }
+    const clues=shuffle(cluePool).slice(0,5);
+    const valid=permsOf(people).filter(a=>clues.every(c=>c.fn(a)));
+    if(valid.length===0||valid.length>40) return null;
+    const kind=pick(['whoAM','desig','juniorCount','senior2']); let query, ans, ansFn, distractors;
+    if(kind==='whoAM'){ const des=pick(ladder); ansFn=a=>a[ladder.indexOf(des)]; query=`Who is designated as ${des}?`; }
+    else if(kind==='desig'){ const p=pick(people); ansFn=a=>ladder[a.indexOf(p)]; query=`What is the designation of ${p}?`; }
+    else if(kind==='juniorCount'){ const p=pick(people); ansFn=a=>String(6-a.indexOf(p)); query=`How many persons are designated junior to ${p}?`; }
+    else { const p=order[ri(2,6)]; ansFn=a=>a[a.indexOf(p)-2]; query=`Who is 2 designations senior to ${p}?`; }
+    const answers=[...new Set(valid.map(ansFn))]; if(answers.length!==1) return null; ans=answers[0];
+    distractors = kind==='juniorCount' ? numOptions(Number(ans),[1,-1,2]).slice(1) : kind==='desig' ? shuffle(ladder.filter(d=>d!==ans)).slice(0,3) : shuffle(people.filter(p=>p!==ans)).slice(0,3);
+    const stem=`Seven persons A, B, C, D, E, F and G are designated at different designations in a company. The designations in decreasing order of seniority are CEO, COO, GM, AGM, Manager, AM and Executive. ${clues.map(c=>c.text).join('. ')}. ${query}`;
+    return buildQ(R,'Seating Arrangement',stem, String(ans), distractors,
+      `Step 1: Use the clues one by one to fix the seniority order from CEO (seniormost) to Executive (juniormost). Step 2: The order that satisfies every clue is: ${order.map((p,i)=>p+' ('+ladder[i]+')').join(', ')}. Step 3: From this order, the answer to the question is ${ans}. Therefore, the answer is ${ans}.`,
+      `seating:paper-designation-${order.join('')}-${kind}`,'difficult'); },
+  ()=>{ const people=['A','B','C','D','E','F']; const slots=['7th March','24th March','7th April','24th April','7th May','24th May']; const order=shuffle(people); const pos=p=>order.indexOf(p);
+    const cluePool=[];
+    for(const x of people) for(const y of people){ if(x===y) continue; const d=pos(x)-pos(y);
+      if(d===1) cluePool.push({text:`${x} was born immediately after ${y}`, fn:a=>a.indexOf(x)===a.indexOf(y)+1});
+      if(d===-1) cluePool.push({text:`${x} was born immediately before ${y}`, fn:a=>a.indexOf(x)===a.indexOf(y)-1});
+      if(Math.abs(d)===2) cluePool.push({text:`One person was born between ${x} and ${y}`, fn:a=>Math.abs(a.indexOf(x)-a.indexOf(y))===2});
+      if(Math.abs(d)===3) cluePool.push({text:`Two persons were born between ${x} and ${y}`, fn:a=>Math.abs(a.indexOf(x)-a.indexOf(y))===3});
+      if(d<0) cluePool.push({text:`${x} was born before ${y}.`, fn:a=>a.indexOf(x)<a.indexOf(y)});
+      if(d>0) cluePool.push({text:`${x} was born after ${y}.`, fn:a=>a.indexOf(x)>a.indexOf(y)});
+    }
+    for(const p of people) cluePool.push({text:`${p} was born on ${slots[pos(p)]}`, fn:a=>a.indexOf(p)===pos(p)});
+    const clues=shuffle(cluePool).slice(0,4);
+    const valid=permsOf(people).filter(a=>clues.every(c=>c.fn(a)));
+    if(valid.length===0||valid.length>60) return null;
+    const kind=pick(['whoSlot','afterCount','before','after']); let query, ansFn;
+    if(kind==='whoSlot'){ const sl=pick(slots); ansFn=a=>a[slots.indexOf(sl)]; query=`Who was born on ${sl}?`; }
+    else if(kind==='afterCount'){ const p=pick(people); ansFn=a=>String(5-a.indexOf(p)); query=`How many persons were born after ${p}?`; }
+    else if(kind==='before'){ const p=order[ri(1,5)]; ansFn=a=>a[a.indexOf(p)-1]; query=`Who was born immediately before ${p}?`; }
+    else { const p=order[ri(0,4)]; ansFn=a=>a[a.indexOf(p)+1]; query=`Who was born immediately after ${p}?`; }
+    const answers=[...new Set(valid.map(ansFn))]; if(answers.length!==1) return null; const ans=answers[0];
+    const distractors = kind==='afterCount' ? numOptions(Number(ans),[1,-1,2]).slice(1) : shuffle(people.filter(p=>p!==ans)).slice(0,3);
+    const stem=`Six persons A, B, C, D, E and F were born on two different dates 7th and 24th of the months March, April and May of the same year. ${clues.map(c=>c.text).join('. ')}. ${query}`;
+    return buildQ(R,'Seating Arrangement',stem, String(ans), distractors,
+      `Step 1: Arrange the birth dates in order: 7th March, 24th March, 7th April, 24th April, 7th May, 24th May. Step 2: The arrangement satisfying every clue is: ${order.map((p,i)=>p+' ('+slots[i]+')').join(', ')}. Step 3: From this arrangement, the answer is ${ans}. Therefore, the answer is ${ans}.`,
+      `seating:paper-date-${order.join('')}-${kind}`,'difficult'); },
+  ()=>{ const people=['A','B','C','D','E','F']; const order=shuffle(people); const pos=p=>order.indexOf(p);
+    const clues=[];
+    for(let i=0;i<5;i++) clues.push({text:`${order[i]} is taller than ${order[i+1]}.`, fn:a=>a.indexOf(order[i])<a.indexOf(order[i+1])});
+    clues.push({text:`${order[2]} is taller than ${order[4]} but shorter than ${order[0]}.`, fn:a=>a.indexOf(order[0])<a.indexOf(order[2])&&a.indexOf(order[2])<a.indexOf(order[4])});
+    const H2=pick([178,180,181,182,184]); const H4=H2-pick([6,7,8,9]); const ordW=['first','second','third','fourth','fifth'];
+    const anchorText=`The height of the 2nd tallest person is ${H2} cm. The third shortest person is ${H4} cm.`;
+    const kind=pick(['shorterCount','secondShortest','possibleHeight']); let query, ans, distractors;
+    const orderText=order.join(' > ');
+    if(kind==='shorterCount'){ const p=order[ri(0,3)]; ans=String(5-pos(p)); query=`How many persons are shorter than ${p}?`; distractors=numOptions(Number(ans),[1,-1,2]).slice(1); }
+    else if(kind==='secondShortest'){ ans=order[4]; query='Who is the second shortest?'; distractors=shuffle(people.filter(p=>p!==ans)).slice(0,3); }
+    else { const p=order[2]; ans=String(H4+2); query=`What will be the possible height of ${p}?`; distractors=[String(H2+2), String(H4-3), String(H4-12)]; }
+    const stem=`Six persons A, B, C, D, E and F have different heights (in cm). ${clues.map(c=>c.text).join(' ')} ${anchorText} ${query}`;
+    return buildQ(R,'Seating Arrangement',stem, String(ans), distractors,
+      `Step 1: From the taller/shorter clues, the height order from tallest to shortest is ${orderText}. Step 2: The 2nd tallest (${order[1]}) is ${H2} cm and the third shortest (${order[3]}) is ${H4} cm. Step 3: Using this order, the answer to the question is ${ans}. Therefore, the answer is ${ans}.`,
+      `seating:paper-height-${order.join('')}-${kind}-${H2}`,'difficult'); },
+];
+const paperBloodFamilies = [
+  ()=>{ const L=shuffle(['A','B','C','D','E','F','G']); const [GF,GM,S1,D1,W1,GS1,GS2]=L;
+    const clues=shuffle([
+      `${S1} is the son of ${GM}`,
+      `${W1} is the wife of ${S1}`,
+      `${GS1} is the son of ${W1}`,
+      `${GF} is the grandfather of ${GS1}`,
+      `${D1} is the daughter of ${GF}`,
+      `${GF} is the spouse of ${GM}`,
+      `${GS2} is the daughter of ${S1}`,
+      `${D1} is the sister of ${S1}`,
+    ]);
+    const rels=[
+      [W1,GM,'Daughter-in-law'],[GS1,D1,'Nephew'],[D1,W1,'Sister-in-law'],[GF,GS1,'Grandfather'],[S1,GS1,'Father'],[GS2,GM,'Granddaughter'],[W1,D1,'Sister-in-law'],[D1,GS1,'Aunt'],[GM,W1,'Mother-in-law'],[GS1,GF,'Grandson'],[S1,GM,'Son'],[D1,GF,'Daughter'],
+    ];
+    const kind=pick(['direct','direct','inner']);
+    let query, ans, expl;
+    if(kind==='inner'){ const [x,y,r]=pick([[GS1,D1,'Nephew'],[GS2,D1,'Niece'],[D1,GS1,'Aunt']]); const mid=W1; ans=r; query=`How is ${x} related to sister-in-law of ${D1}?`;
+      expl=`Step 1: ${W1} is the wife of ${S1}, and ${D1} is the sister of ${S1}, so ${W1} is the sister-in-law of ${D1}. Step 2: ${x} is the ${x===GS2?'daughter':'son'} of ${S1} and ${W1}. Step 3: So ${x} is the ${r.toLowerCase()} of ${W1}. Therefore, the answer is ${ans}.`; }
+    else { const [x,y,r]=pick(rels); ans=r; query=`How is ${x} related to ${y}?`;
+      expl=`Step 1: Build the family tree: ${GF} and ${GM} are spouses; ${S1} and ${D1} are their children; ${W1} is the wife of ${S1}; ${GS1} and ${GS2} are the children of ${S1} and ${W1}. Step 2: Locate ${x} and ${y} in this tree. Step 3: ${x} is the ${r.toLowerCase()} of ${y}. Therefore, the answer is ${ans}.`; }
+    const allRels=['Father','Mother','Son','Daughter','Brother','Sister','Grandfather','Grandmother','Grandson','Granddaughter','Uncle','Aunt','Nephew','Niece','Father-in-law','Mother-in-law','Son-in-law','Daughter-in-law','Brother-in-law','Sister-in-law'];
+    const distractors=shuffle(allRels.filter(r=>r!==ans)).slice(0,3);
+    const stem=`Study the information carefully and answer the question given below. ${clues.join('. ')}. ${query}`;
+    return buildQ(R,'Blood Relation',stem, ans, distractors, expl,
+      `blood:paper-family-puzzle-${L.join('')}-${kind}-${ans}`,'difficult'); },
+];
 /* ================= Assembly ================= */
 const FAMILIES = {
-  'Simplification': simplificationFamilies,
-  'Number Series': numberSeriesFamilies,
-  'Percentage': percentageFamilies,
-  'Profit & Loss': profitLossFamilies,
+  'Simplification': [...simplificationFamilies, ...paperSimplificationFamilies, ...paperSimplificationFamilies],
+  'Number Series': [...numberSeriesFamilies, ...paperNumberSeriesFamilies, ...paperNumberSeriesFamilies],
+  'Percentage': [...percentageFamilies, ...paperPercentageFamilies, ...paperPercentageFamilies],
+  'Profit & Loss': [...profitLossFamilies, ...paperProfitLossFamilies, ...paperProfitLossFamilies],
   'Simple & Compound Interest': interestFamilies,
-  'Average': averageFamilies,
+  'Average': [...averageFamilies, ...paperAverageFamilies, ...paperAverageFamilies],
   'Time & Distance': timeDistanceFamilies,
-  'Coding-Decoding': codingFamilies,
+  'Coding-Decoding': [...codingFamilies, ...paperCodingFamilies, ...paperCodingFamilies],
   'Direction Sense': directionFamilies,
-  'Blood Relation': bloodFamilies,
+  'Blood Relation': [...bloodFamilies, ...paperBloodFamilies, ...paperBloodFamilies],
   'Syllogism': syllogismFamilies,
   'Inequality': inequalityFamilies,
-  'Series': letterSeriesFamilies,
-  'Seating Arrangement': seatingFamilies,
+  'Series': [...letterSeriesFamilies, ...paperSeriesFamilies, ...paperSeriesFamilies],
+  'Seating Arrangement': [...seatingFamilies, ...paperSeatingFamilies, ...paperSeatingFamilies],
 };
 function latestDueSlot(now=new Date()){
   const ist = new Date(now.getTime() + 330*60000);
@@ -2547,7 +2795,7 @@ function generateBank(slot, history){
       const dbg = process.env.RRB_DEBUG_REJECT ? (reason)=>console.error('REJECT['+topic+'] '+cand.key+': '+reason+' :: '+cand.q[2].slice(0,110)) : ()=>{};
       // Difficulty policy (user, 7 Dec 2026): hard-focused bank, no easy questions.
       if(cand.difficulty==='easy'){ dbg('easy-not-allowed'); continue; }
-      if(cand.difficulty==='moderate' && topicModerate>=(need>=8?3:2) && attempts<1200){ dbg('moderate-cap'); continue; }
+      if(cand.difficulty==='moderate' && topicModerate>=(need>=8?3:2) && attempts<2000){ dbg('moderate-cap'); continue; }
       if(usedKeys.has(cand.key)){ dbg('key-used'); continue; }
       const dupHist = isDuplicate({q:cand.q, key:cand.key}, hist);
       if(dupHist.dup){ dbg('dup-history:'+dupHist.reason); continue; }

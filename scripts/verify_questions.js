@@ -94,6 +94,10 @@ function seriesPredictions(terms){
   tryFamily('alternate-diffs', ()=>{ if(idx!==terms.length-1||idx<4) return null; const d=[]; for(let i=0;i<idx-1;i++) d.push(terms[i+1]-terms[i]); if(d[0]===d[1]) return null; for(let i=0;i<d.length;i++) if(d[i]!==d[i%2]) return null; return terms[idx-1]+d[(idx-1)%2]; });
   // alternating operations x a, + b, x a, + b...
   for(let a=2;a<=4;a++) tryFamily('alt-mul-add-'+a, ()=>{ if(idx!==terms.length-1) return null; const b=terms[2]-a*terms[1]; for(let i=0;i<idx-1;i++){ const want = i%2===0 ? a*terms[i] : terms[i]+b; if(terms[i+1]!==want) return null; } return idx%2===1 ? a*terms[idx-1] : terms[idx-1]+b; });
+  // paper pattern: differences alternate in sign with consecutive squares (e.g. +4,-9,+16,-25)
+  tryFamily('alt-square-diffs', ()=>{ if(idx!==terms.length-1||idx<4) return null; const d=[]; for(let i=0;i<idx-1;i++) d.push(terms[i+1]-terms[i]); const roots=d.map(x=>{ const r=Math.sqrt(Math.abs(x)); return Number.isInteger(r)?r:null; }); if(roots.some(r=>r===null)) return null; for(let i=1;i<roots.length;i++) if(roots[i]!==roots[i-1]+1) return null; for(let i=1;i<d.length;i++) if(Math.sign(d[i])===Math.sign(d[i-1])) return null; const nr=roots[roots.length-1]+1; return terms[idx-1] - Math.sign(d[d.length-1])*nr*nr; });
+  // paper pattern: differences alternate in sign with consecutive primes (e.g. +5,-7,+11,-13)
+  tryFamily('alt-prime-diffs', ()=>{ if(idx!==terms.length-1||idx<4) return null; const d=[]; for(let i=0;i<idx-1;i++) d.push(terms[i+1]-terms[i]); const abs=d.map(x=>Math.abs(x)); if(!abs.every(x=>isPrime(x))) return null; const primes=[]; for(let x=2;primes.length<abs.length+4;x++) if(isPrime(x)) primes.push(x); const start=primes.indexOf(abs[0]); if(start<0) return null; for(let i=0;i<abs.length;i++) if(primes[start+i]!==abs[i]) return null; for(let i=1;i<d.length;i++) if(Math.sign(d[i])===Math.sign(d[i-1])) return null; return terms[idx-1] - Math.sign(d[d.length-1])*primes[start+abs.length]; });
   return out;
 }
 function solveSeries(terms, options){
@@ -110,8 +114,23 @@ function solveSeries(terms, options){
 /* ---------- Quantitative solvers: each parses the stem and returns the expected answer value ---------- */
 function solveSimplification(stem){
   const s = stem.replace(/\?/g,'?');
-  // missing number forms
+  // paper-style missing-number forms (squares, cubes, powers, decimals)
   let m;
+  if(m = s.match(/^([\d.]+)% of ([\d.]+) \+ \?³ = ([\d.]+)/)) return Math.cbrt(Number(m[3]) - Number(m[1])*Number(m[2])/100);
+  if(m = s.match(/^\?² ([+\-−].*?) = ([\d.]+)/)) return Math.sqrt(Number(m[2]) - evalExpr('0'+m[1].replace(/−/g,'-')));
+  if(m = s.match(/^(.*?) = \(\?\)²/)) return Math.sqrt(evalExpr(m[1]));
+  if(m = s.match(/^\? × ([\d.]+) × ([\d.]+) = ([\d.]+) × ([\d.]+)/)) return Number(m[3])*Number(m[4])/(Number(m[1])*Number(m[2]));
+  if(m = s.match(/^([\d.]+) ÷ ([\d.]+) = 2\^\?/)) return Math.log2(Number(m[1])/Number(m[2]));
+  if(m = s.match(/^2\^\? = ([\d.]+)/)) return Math.log2(Number(m[1]));
+  if(m = s.match(/total cost of (\d+) pens and (\d+) pencils is Rs\.? ([\d.]+)/i)){
+    const a=Number(m[1]), b=Number(m[2]), T=Number(m[3]);
+    const m2 = s.match(/total cost of (\d+) pens and (\d+) pencils\?/i);
+    if(m2){ const base = T * (Number(m2[1])/a); if(Number(m2[2])!==b*(Number(m2[1])/a)) throw new Error('Pens solver: scale mismatch');
+      if(/three-fourth/i.test(s)) return base*3/4;
+      if(/two-third/i.test(s)) return base*2/3;
+      if(/\bhalf\b/i.test(s)) return base/2;
+      return base; }
+  }
   if(m = s.match(/^([\d.]+)\s*×\s*\?\s*\+\s*([\d.]+)\s*=\s*([\d.]+)/)) return (Number(m[3])-Number(m[2]))/Number(m[1]);
   if(m = s.match(/^\?\s*×\s*([\d.]+)\s*−\s*([\d.]+)\s*=\s*([\d.]+)/)) return (Number(m[3])+Number(m[2]))/Number(m[1]);
   if(m = s.match(/^\?\s*\+\s*([\d.]+)\s*=\s*([\d.]+)/)) return Number(m[2])-Number(m[1]);
@@ -124,8 +143,28 @@ function solveSimplification(stem){
   const expr = s.replace(/=\s*\?\s*$/,'').replace(/^What is\s+/i,'').replace(/\?\s*$/,'');
   return evalExpr(expr);
 }
+function parseDiTable(stem){
+  const cars={}; for(const x of stem.matchAll(/([A-D]): Cars (\d+), Scooters (\d+)/g)) cars[x[1]]={cars:Number(x[2]), scooters:Number(x[3])};
+  const mf={}; for(const x of stem.matchAll(/([A-D]): Males (\d+), Females (\d+)/g)) mf[x[1]]={males:Number(x[2]), females:Number(x[3])};
+  return {cars, mf};
+}
 function solvePercentage(stem){
   const n = nums(stem); const s = stem.toLowerCase(); let m;
+  // paper-style DI table questions
+  if(s.includes('table shows')){
+    const {cars, mf} = parseDiTable(stem);
+    if(m = stem.match(/total cars sold by ([A-D]), ([\d.]+)% of the cars are defective\. Find the number of non-defective cars sold by \1/i)) return cars[m[1]].cars*(100-Number(m[2]))/100;
+    if(m = stem.match(/Scooters sold by ([A-D]) is what percentage of the cars sold by ([A-D])/i)) return cars[m[1]].scooters/cars[m[2]].cars*100;
+    if(m = stem.match(/Cars sold by ([A-D]) is what percentage of the scooters sold by ([A-D])/i)) return cars[m[1]].cars/cars[m[2]].scooters*100;
+    if(m = stem.match(/Males in company ([A-D]) is what percentage of males in company ([A-D])/i)) return mf[m[1]].males/mf[m[2]].males*100;
+    if(m = stem.match(/Females in company ([A-D]) is what percentage of females in company ([A-D])/i)) return mf[m[1]].females/mf[m[2]].females*100;
+    throw new Error('Percentage DI solver: query not parsed');
+  }
+  if(m = stem.match(/population .*? increases by ([\d.]+)% in the first year and decreases by ([\d.]+)% in the next year/i)){
+    const pop = stem.match(/present population is ([\d,]+)/i);
+    if(pop) return Number(pop[1].replace(/,/g,''))*(100+Number(m[1]))/100*(100-Number(m[2]))/100;
+    return (100+Number(m[1]))*(100-Number(m[2]))/100 - 100;
+  }
   if(m = stem.match(/increases by ([\d.]+)% and then decreases by ([\d.]+)%\. Find the final price/i)) return n[0]*(100+n[1])/100*(100-n[2])/100;
   if(s.includes('find the original price') && s.includes('increase')){ const f=n[n.length-1]; const up=n[0], down=n[1]; return f*10000/((100+up)*(100-down)); }
   if(s.includes('net percentage change')){ const up=n[0], down=n[1]; const net=((100+up)*(100-down)/100)-100; return {pct: Math.abs(net), kind: net>=0?'increase':'decrease'}; }
@@ -223,6 +262,14 @@ function solvePercentage(stem){
 }
 function solveProfitLoss(stem){
   const n = nums(stem); const s = stem.toLowerCase(); let m;
+  // partnership (paper style)
+  if(m = stem.match(/A and B started a business with investments of Rs\.? ([\d,]+) and Rs\.? ([\d,]+) respectively\. After (\d+) months, ([AB]) (withdrew|added) Rs\.? ([\d,]+).*?total profit at the end of the year is Rs\.? ([\d,]+)\. Find ([AB])'s share/i)){
+    const X=Number(m[1].replace(/,/g,'')), Y=Number(m[2].replace(/,/g,'')), mo=Number(m[3]), who=m[4], act=m[5], Z=Number(m[6].replace(/,/g,'')), P=Number(m[7].replace(/,/g,'')), ask=m[8];
+    let capA = X*12, capB = Y*12;
+    if(who==='A') capA = act==='withdrew' ? X*mo+(X-Z)*(12-mo) : X*mo+(X+Z)*(12-mo);
+    else capB = act==='withdrew' ? Y*mo+(Y-Z)*(12-mo) : Y*mo+(Y+Z)*(12-mo);
+    return P * (ask==='A' ? capA : capB) / (capA+capB);
+  }
   if(m = stem.match(/bought for Rs\. ([\d.]+) is sold for Rs\. ([\d.]+)\. Find the (profit|loss) percentage/i)){ const cp=Number(m[1]), sp=Number(m[2]); return {pct: Math.abs(sp-cp)/cp*100, kind: sp>=cp?'profit':'loss'}; }
   if(m = stem.match(/buys .*? for Rs\. ([\d,]+) and sells it for Rs\. ([\d,]+)/i)){ const cp=Number(m[1].replace(/,/g,'')), sp=Number(m[2].replace(/,/g,'')); return {pct: Math.abs(sp-cp)/cp*100, kind: sp>=cp?'profit':'loss'}; }
   if(/buys a bag/.test(s) && /profit in rupees/.test(s)){ const cp=n[0], p=n[1]; return cp*p/100; }
@@ -317,7 +364,31 @@ function solveInterest(stem){
   throw new Error('Interest solver: unrecognised stem: '+stem);
 }
 function solveAverage(stem){
-  const n = nums(stem); const s = stem.toLowerCase();
+  const n = nums(stem); const s = stem.toLowerCase(); let m;
+  // paper-style DI table averages
+  if(s.includes('table shows')){
+    const {cars, mf} = parseDiTable(stem);
+    if(/average number of scooters sold by all the companies/i.test(stem)){ const v=Object.values(cars); return v.reduce((a,c)=>a+c.scooters,0)/v.length; }
+    if(/average number of cars sold by all the companies/i.test(stem)){ const v=Object.values(cars); return v.reduce((a,c)=>a+c.cars,0)/v.length; }
+    if(m = stem.match(/average number of males in companies ([A-D]), ([A-D]) and ([A-D])/i)) return (mf[m[1]].males+mf[m[2]].males+mf[m[3]].males)/3;
+    if(m = stem.match(/average number of females in companies ([A-D]), ([A-D]) and ([A-D])/i)) return (mf[m[1]].females+mf[m[2]].females+mf[m[3]].females)/3;
+    throw new Error('Average DI solver: query not parsed');
+  }
+  // ages ratio (paper style)
+  if(m = stem.match(/present ages of A and B are in the ratio (\d+) : (\d+).*?(\d+) years ago, the ratio of their ages was (\d+) : (\d+)/i)){
+    const a=Number(m[1]), b=Number(m[2]), y=Number(m[3]), c=Number(m[4]), d=Number(m[5]);
+    const k = y*(d-c)/(a*d-b*c);
+    if(/present age of A/i.test(stem)) return a*k;
+    if(/present age of B/i.test(stem)) return b*k;
+    if(/sum of their present ages/i.test(stem)) return (a+b)*k;
+    throw new Error('Ages solver: query not parsed');
+  }
+  // mixture (paper style)
+  if(m = stem.match(/(\d+)-litre mixture contains milk and water\. The quantity of milk is (\d+) litres more than that of water\. Find the quantity of milk/i)) return (Number(m[1])+Number(m[2]))/2;
+  if(m = stem.match(/(\d+)-litre mixture contains milk and water in the ratio (\d+) : (\d+)\. How many litres of water should be added/i)){
+    const T=Number(m[1]), r=Number(m[2]), q=Number(m[3]); const milk=T*r/(r+q), water=T*q/(r+q); return milk-water;
+  }
+  if(m = stem.match(/average of three consecutive even numbers is (\d+)\. Find the average of the second largest and the largest/i)) return Number(m[1])+3;
   if(s.includes('replaced by')){ const c=n[0], avg=n[1], old=n[2], nw=n[3]; return (c*avg-old+nw)/c; }
   if(s.includes('leaves and a new student')){ const c=n[0], avg=n[1], x=n[2], y=n[3]; return avg+(y-x)/c; }
   if(s.includes('youngest child')){ const c=n[0], avg=n[1], child=n[2]; return (c*avg-c*child)/(c-1); }
@@ -437,19 +508,39 @@ function shiftWord(w,k){ return [...w].map(c=>String.fromCharCode(65+((c.charCod
 function oppositeWord(w){ return [...w].map(c=>String.fromCharCode(90-(c.charCodeAt(0)-65))).join(''); }
 function solveCoding(stem){
   const s = stem; let m;
-  // word-coding sentences: 'A B C' is coded as 'x y z' ... find code for word W
-  if(s.includes('is coded as') && s.includes('What is the code for')){
+  // word-coding sentences (paper style): 'A B C' is coded as 'x y z' ... phrase/word/pair queries
+  if(s.includes('is coded as')){
     const pairs = [...s.matchAll(/'([^']+)' is coded as '([^']+)'/g)].map(x=>[x[1].split(' '), x[2].split(' ')]);
-    const target = s.match(/What is the code for '([^']+)'/)[1];
-    const map = {};
-    for(const [words,codes] of pairs){
-      for(const w of words){
-        const cands = codes.filter(c=> pairs.every(([ws,cs])=> ws.includes(w) ? cs.includes(c) : !cs.includes(c)));
-        if(cands.length===1) map[w]=cands[0];
+    if(pairs.length>=2){
+      const map = {}; const usedCodes = new Set();
+      let progress = true;
+      while(progress){
+        progress = false;
+        for(const [words,codes] of pairs){
+          for(const w of words){
+            if(map[w]) continue;
+            const cands = codes.filter(c=> !usedCodes.has(c) && pairs.every(([ws,cs])=> ws.includes(w) ? cs.includes(c) : !cs.includes(c)));
+            if(cands.length===1){ map[w]=cands[0]; usedCodes.add(cands[0]); progress = true; }
+          }
+        }
+      }
+      const rev = {}; for(const [w,c] of Object.entries(map)) rev[c]=w;
+      let q;
+      if(q = s.match(/What is the code for '([^']+)'/)){
+        const ws = q[1].split(' ');
+        if(ws.some(w=>!map[w])) throw new Error('Coding solver: phrase code not uniquely determined');
+        return ws.map(w=>map[w]).join(' ');
+      }
+      if(q = s.match(/Which word is coded as '([^']+)'/)){
+        if(!rev[q[1]]) throw new Error('Coding solver: code word not uniquely determined');
+        return rev[q[1]];
+      }
+      if(q = s.match(/Which pair of words is coded as '([^']+)'/)){
+        const cs = q[1].split(' ');
+        if(cs.some(c=>!rev[c])) throw new Error('Coding solver: pair not uniquely determined');
+        return cs.map(c=>rev[c]).join(' ');
       }
     }
-    if(!map[target]) throw new Error('Coding solver: word code not uniquely determined');
-    return map[target];
   }
   if(m = s.match(/positions of the letters \(A=1[^)]*\)[^.]*sum[^.]*word ([A-Z]+)/i) || s.match(/sum of the letter positions[^.]*word ([A-Z]+)/i)){
     return String([...m[1]].reduce((a,c)=>a+(c.charCodeAt(0)-64),0));
@@ -629,6 +720,68 @@ function solveBlood(stem, options){
       return hits[0];
     }
     throw new Error('Blood solver: coded stem not parsed');
+  }
+  // paper-style family puzzle: single-letter persons with son/daughter/spouse/grandparent clues
+  if(/How is [A-Z] related to/.test(s) && /is the (son|daughter|wife|husband|spouse|grandfather|grandmother|father|mother|brother|sister) of/.test(s)){
+    const parents = {}; // child -> Set(parents)
+    const spouses = {}; // person -> Set(spouses)
+    const gender = {};
+    const addParent=(c,p)=>{ (parents[c]=parents[c]||new Set()).add(p); };
+    const addSpouse=(a,b)=>{ (spouses[a]=spouses[a]||new Set()).add(b); (spouses[b]=spouses[b]||new Set()).add(a); };
+    const siblingPairs=[];
+    const grandLinks=[];
+    for(const m of s.matchAll(/([A-Z]) is the (son|daughter|wife|husband|spouse|grandfather|grandmother|father|mother|brother|sister) of ([A-Z])/g)){
+      const [x,rel,y]=[m[1],m[2],m[3]];
+      if(rel==='son'||rel==='daughter'){ addParent(x,y); gender[x]=rel==='son'?'m':'f'; }
+      else if(rel==='father'||rel==='mother'){ addParent(y,x); gender[x]=rel==='father'?'m':'f'; }
+      else if(rel==='wife'||rel==='husband'||rel==='spouse'){ addSpouse(x,y); if(rel==='wife') gender[x]='f'; if(rel==='husband') gender[x]='m'; }
+      else if(rel==='grandfather'||rel==='grandmother'){ gender[x]=rel==='grandfather'?'m':'f'; /* grandparent link resolved via parent chain below */ (parents[y]=parents[y]||new Set()); grandLinks.push([x,y]); }
+      else if(rel==='brother'||rel==='sister'){ siblingPairs.push([x,y]); gender[x]=rel==='brother'?'m':'f'; }
+    }
+    // gender from spouses (opposite) iteratively
+    let changed=true;
+    while(changed){ changed=false; for(const [a,ss] of Object.entries(spouses)){ if(gender[a]) for(const b of ss){ if(!gender[b]){ gender[b]=gender[a]==='m'?'f':'m'; changed=true; } } } }
+    // siblings share parents: propagate
+    for(const [a,b] of siblingPairs){ const pa=parents[a]||new Set(), pb=parents[b]||new Set(); const all=new Set([...pa,...pb]); parents[a]=new Set(all); parents[b]=new Set(all); }
+    // grandparent links: x is parent of a parent of y; add as grandparents set
+    const grandparents={}; for(const [g,y] of grandLinks){ (grandparents[y]=grandparents[y]||new Set()).add(g); }
+    const parentsOf=c=>[...(parents[c]||[])];
+    const childrenOf=p=>Object.keys(parents).filter(c=>parents[c].has(p));
+    const siblingsOf=c=>{ const ps=parentsOf(c); const sib=new Set(); for(const p of ps) for(const ch of childrenOf(p)) if(ch!==c) sib.add(ch); for(const [a,b] of siblingPairs){ if(a===c) sib.add(b); if(b===c) sib.add(a); } return [...sib]; };
+    const spousesOf=c=>[...(spouses[c]||[])];
+    const male=c=>gender[c]==='m', female=c=>gender[c]==='f';
+    function relation(X,Y){
+      if(X===Y) return 'Self';
+      if(parentsOf(Y).includes(X)) return male(X)?'Father':female(X)?'Mother':null;
+      if(parentsOf(X).includes(Y)) return male(X)?'Son':female(X)?'Daughter':null;
+      if((grandparents[Y]||new Set()).has(X) || parentsOf(Y).some(p=>parentsOf(p).includes(X))) return male(X)?'Grandfather':female(X)?'Grandmother':null;
+      if((grandparents[X]||new Set()).has(Y) || parentsOf(X).some(p=>parentsOf(p).includes(Y))) return male(X)?'Grandson':female(X)?'Granddaughter':null;
+      if(siblingsOf(Y).includes(X)) return male(X)?'Brother':female(X)?'Sister':null;
+      if(parentsOf(Y).some(p=>siblingsOf(p).includes(X))) return male(X)?'Uncle':female(X)?'Aunt':null;
+      if(siblingsOf(Y).some(sb=>childrenOf(sb).includes(X))) return male(X)?'Nephew':female(X)?'Niece':null;
+      if(spousesOf(Y).some(sp=>parentsOf(sp).includes(X))) return male(X)?'Father-in-law':female(X)?'Mother-in-law':null;
+      if(childrenOf(Y).some(ch=>spousesOf(ch).includes(X))) return male(X)?'Son-in-law':female(X)?'Daughter-in-law':null;
+      if(spousesOf(Y).some(sp=>siblingsOf(sp).includes(X))) return male(X)?'Brother-in-law':female(X)?'Sister-in-law':null;
+      if(siblingsOf(Y).some(sb=>spousesOf(sb).includes(X))) return male(X)?'Brother-in-law':female(X)?'Sister-in-law':null;
+      if(spousesOf(Y).includes(X)) return male(X)?'Husband':female(X)?'Wife':null;
+      return null;
+    }
+    let q;
+    if(q = s.match(/How is ([A-Z]) related to (brother-in-law|sister-in-law|father-in-law|mother-in-law|son-in-law|daughter-in-law) of ([A-Z])\?/)){
+      const wantRel = q[2][0].toUpperCase()+q[2].slice(1);
+      const persons = [...new Set([...s.matchAll(/\b([A-Z]) is the/g)].map(x=>x[1]))];
+      const mids = persons.filter(p=>relation(p,q[3])===wantRel);
+      if(mids.length!==1) throw new Error('Blood puzzle solver: inner relation not unique');
+      const r = relation(q[1], mids[0]);
+      if(!r) throw new Error('Blood puzzle solver: relation not found');
+      return r;
+    }
+    if(q = s.match(/How is ([A-Z]) related to ([A-Z])\?/)){
+      const r = relation(q[1], q[2]);
+      if(!r) throw new Error('Blood puzzle solver: relation not found for '+q[1]+'->'+q[2]);
+      return r;
+    }
+    throw new Error('Blood puzzle solver: query not parsed');
   }
   // siblings riddle
   if(s.toLowerCase().includes('as many brothers as sisters')){
@@ -815,6 +968,31 @@ function solveInequality(stem, options){
 }
 /* Letter series solver via numeric pattern solver on alphabet positions. */
 function solveLetterSeries(stem, options){
+  // paper-style word operations
+  if(/odd one out/i.test(stem)){
+    const triples = options.map(o=>String(o).trim().toUpperCase());
+    const pats = triples.map(t=>{ const v=[...t].map(c=>c.charCodeAt(0)); return (v[1]-v[0])+'-'+(v[2]-v[1]); });
+    const counts={}; pats.forEach(p=>counts[p]=(counts[p]||0)+1);
+    const oddIdx = pats.findIndex(p=>counts[p]===1);
+    if(oddIdx<0 || Object.keys(counts).length!==2) throw new Error('Odd-one-out solver: pattern not unique');
+    return triples[oddIdx];
+  }
+  { const m = stem.match(/In the word '([A-Z]+)', how many pairs of letters/i);
+    if(m){ const w=m[1]; let cnt=0;
+      for(let i=0;i<w.length;i++) for(let j=i+1;j<w.length;j++) if((j-i-1)===Math.abs(w.charCodeAt(j)-w.charCodeAt(i))-1) cnt++;
+      return cnt; } }
+  if(/arranged alphabetically|alphabetical order/i.test(stem)){
+    const m = stem.match(/given: ([A-Z, ]+)\./);
+    if(!m) throw new Error('Word arrangement solver: word list not found');
+    const words = m[1].split(',').map(x=>x.trim());
+    const sorted = [...words].sort();
+    const ord = {first:1, second:2, third:3, fourth:4, fifth:5};
+    const q = stem.match(/(first|second|third|fourth|fifth) from the (left|right)/i);
+    if(!q) throw new Error('Word arrangement solver: query not parsed');
+    const idx = q[2].toLowerCase()==='left' ? ord[q[1].toLowerCase()]-1 : sorted.length-ord[q[1].toLowerCase()];
+    if(/first letter/i.test(stem)) return sorted[idx][0];
+    return sorted[idx];
+  }
   const seqText = stem.split(':').pop();
   const parts = seqText.split(',').map(x=>x.trim());
   // letter-number mix: A1, C3, E5...
@@ -862,6 +1040,87 @@ function permutations(arr){
 }
 function solveSeating(stem, options){
   const s = stem;
+  // paper-style designation puzzle
+  if(/designation/i.test(s)){
+    const people = s.match(/persons ([A-Z](?:, [A-Z])*(?: and [A-Z])?) are designated/i)[1].split(/, | and /);
+    const ladder = s.match(/seniority are ([A-Za-z, ]+)\./)[1].split(/, | and /);
+    const n = people.length;
+    const clueFns = [];
+    for(const m of s.matchAll(/([A-Z]) is (\d+) designations junior to ([A-Z])/g)){ const [x,k,y]=[m[1],Number(m[2]),m[3]]; clueFns.push(a=>a.indexOf(x)===a.indexOf(y)+k); }
+    for(const m of s.matchAll(/([A-Z]) is (\d+) designations senior to ([A-Z])/g)){ const [x,k,y]=[m[1],Number(m[2]),m[3]]; clueFns.push(a=>a.indexOf(x)===a.indexOf(y)-k); }
+    for(const m of s.matchAll(/([A-Z]) is designated immediately junior to ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)===a.indexOf(y)+1); }
+    for(const m of s.matchAll(/([A-Z]) is designated immediately senior to ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)===a.indexOf(y)-1); }
+    for(const m of s.matchAll(/Two persons are designated between ([A-Z]) and ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>Math.abs(a.indexOf(x)-a.indexOf(y))===3); }
+    for(const m of s.matchAll(/One person is designated between ([A-Z]) and ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>Math.abs(a.indexOf(x)-a.indexOf(y))===2); }
+    for(const m of s.matchAll(/([A-Z]) is senior to ([A-Z])\./g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)<a.indexOf(y)); }
+    for(const m of s.matchAll(/([A-Z]) is junior to ([A-Z])\./g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)>a.indexOf(y)); }
+    const valid = permutations(people).filter(a=>clueFns.every(f=>f(a)));
+    if(valid.length===0) throw new Error('Designation solver: no valid arrangement');
+    let ansFn=null, m;
+    if(m = s.match(/Who is designated as ([A-Za-z]+)\?/)) ansFn = a=>a[ladder.indexOf(m[1])];
+    else if(m = s.match(/What is the designation of ([A-Z])\?/)) ansFn = a=>ladder[a.indexOf(m[1])];
+    else if(m = s.match(/How many persons are designated junior to ([A-Z])\?/)) ansFn = a=>String(n-1-a.indexOf(m[1]));
+    else if(m = s.match(/Who is (\d+) designations senior to ([A-Z])\?/)) ansFn = a=>a[a.indexOf(m[2])-Number(m[1])];
+    if(!ansFn) throw new Error('Designation solver: query not parsed');
+    const answers=[...new Set(valid.map(ansFn))];
+    if(answers.length!==1) throw new Error('Designation solver: answer not unique: '+answers.join(','));
+    return answers[0];
+  }
+  // paper-style date-of-birth puzzle
+  if(/were born on/i.test(s)){
+    const people = s.match(/persons ([A-Z](?:, [A-Z])*(?: and [A-Z])?) were born/i)[1].split(/, | and /);
+    const slots = ['7th March','24th March','7th April','24th April','7th May','24th May'];
+    const clueFns=[];
+    for(const m of s.matchAll(/([A-Z]) was born immediately after ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)===a.indexOf(y)+1); }
+    for(const m of s.matchAll(/([A-Z]) was born immediately before ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)===a.indexOf(y)-1); }
+    for(const m of s.matchAll(/([A-Z]) was born on (\d+(?:st|nd|rd|th) (?:March|April|May))/g)){ const [x,sl]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)===slots.indexOf(sl)); }
+    for(const m of s.matchAll(/One person was born between ([A-Z]) and ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>Math.abs(a.indexOf(x)-a.indexOf(y))===2); }
+    for(const m of s.matchAll(/Two persons were born between ([A-Z]) and ([A-Z])/g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>Math.abs(a.indexOf(x)-a.indexOf(y))===3); }
+    for(const m of s.matchAll(/([A-Z]) was born before ([A-Z])\./g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)<a.indexOf(y)); }
+    for(const m of s.matchAll(/([A-Z]) was born after ([A-Z])\./g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)>a.indexOf(y)); }
+    const valid = permutations(people).filter(a=>clueFns.every(f=>f(a)));
+    if(valid.length===0) throw new Error('Date puzzle solver: no valid arrangement');
+    let ansFn=null, m;
+    if(m = s.match(/Who was born on (\d+(?:st|nd|rd|th) (?:March|April|May))\?/)) ansFn = a=>a[slots.indexOf(m[1])];
+    else if(m = s.match(/How many persons were born after ([A-Z])\?/)) ansFn = a=>String(people.length-1-a.indexOf(m[1]));
+    else if(m = s.match(/Who was born immediately before ([A-Z])\?/)) ansFn = a=>a[a.indexOf(m[1])-1];
+    else if(m = s.match(/Who was born immediately after ([A-Z])\?/)) ansFn = a=>a[a.indexOf(m[1])+1];
+    if(!ansFn) throw new Error('Date puzzle solver: query not parsed');
+    const answers=[...new Set(valid.map(ansFn))];
+    if(answers.length!==1) throw new Error('Date puzzle solver: answer not unique: '+answers.join(','));
+    return answers[0];
+  }
+  // paper-style height ranking puzzle
+  if(/different heights/i.test(s)){
+    const people = s.match(/persons ([A-Z](?:, [A-Z])*(?: and [A-Z])?) have different heights/i)[1].split(/, | and /);
+    const n = people.length;
+    const clueFns=[];
+    for(const m of s.matchAll(/([A-Z]) is taller than ([A-Z]) but shorter than ([A-Z])/g)){ const [x,y,z]=[m[1],m[2],m[3]]; clueFns.push(a=>a.indexOf(z)<a.indexOf(x)&&a.indexOf(x)<a.indexOf(y)); }
+    for(const m of s.matchAll(/([A-Z]) is shorter than ([A-Z]) but taller than ([A-Z])/g)){ const [x,y,z]=[m[1],m[2],m[3]]; clueFns.push(a=>a.indexOf(y)<a.indexOf(x)&&a.indexOf(x)<a.indexOf(z)); }
+    for(const m of s.matchAll(/([A-Z]) is taller than ([A-Z])\./g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)<a.indexOf(y)); }
+    for(const m of s.matchAll(/([A-Z]) is shorter than ([A-Z])\./g)){ const [x,y]=[m[1],m[2]]; clueFns.push(a=>a.indexOf(x)>a.indexOf(y)); }
+    const anchors = {}; // rankFromTallest(0-based) -> height
+    const ordW = {first:1, second:2, third:3, fourth:4, fifth:5};
+    for(const m of s.matchAll(/height of the (\d)(?:st|nd|rd|th) tallest person is (\d+) cm/g)) anchors[Number(m[1])-1]=Number(m[2]);
+    for(const m of s.matchAll(/The (first|second|third|fourth|fifth) shortest person is (\d+) cm/g)) anchors[n-ordW[m[1]]]=Number(m[2]);
+    const valid = permutations(people).filter(a=>clueFns.every(f=>f(a)));
+    if(valid.length===0) throw new Error('Height solver: no valid order');
+    let m;
+    if(m = s.match(/How many persons are shorter than ([A-Z])\?/)){ const ans=[...new Set(valid.map(a=>String(n-1-a.indexOf(m[1]))))]; if(ans.length!==1) throw new Error('Height solver: not unique'); return ans[0]; }
+    if(m = s.match(/Who is the (first|second|third|fourth|fifth) shortest\?/i)){ const ans=[...new Set(valid.map(a=>a[n-ordW[m[1].toLowerCase()]]))]; if(ans.length!==1) throw new Error('Height solver: not unique'); return ans[0]; }
+    if(m = s.match(/Who is the (first|second|third|fourth|fifth) tallest\?/i)){ const ans=[...new Set(valid.map(a=>a[ordW[m[1].toLowerCase()]-1]))]; if(ans.length!==1) throw new Error('Height solver: not unique'); return ans[0]; }
+    if(m = s.match(/possible height of ([A-Z])\?/i)){
+      const ranks=[...new Set(valid.map(a=>a.indexOf(m[1])))];
+      if(ranks.length!==1) throw new Error('Height solver: rank not unique');
+      const r=ranks[0];
+      let lo=-Infinity, hi=Infinity;
+      for(const [rk,h] of Object.entries(anchors)){ const k=Number(rk); if(k<r) hi=Math.min(hi,h); if(k>r) lo=Math.max(lo,h); }
+      const hits = options.filter(o=>{ const v=numVal(o); return v>lo && v<hi; });
+      if(hits.length!==1) throw new Error('Height solver: possible height not unique');
+      return hits[0];
+    }
+    throw new Error('Height solver: query not parsed');
+  }
   const directM = s.match(/left to right:\s*([A-Z](?:,\s*[A-Z]){3,})/i);
   if(directM){
     const arr = directM[1].split(',').map(x=>x.trim());
@@ -936,7 +1195,28 @@ function solveQuestion(q){
   const [subject, topic, stem, options] = q;
   switch(topic){
     case 'Simplification': return solveSimplification(stem);
-    case 'Number Series': { const parts=stem.split(':').pop().split(',').map(x=>x.trim()); const terms=parts.map(p=>p==='?'?null:Number(p)); const r=solveSeries(terms, options); if(r.error) throw new Error(r.error); return r.value; }
+    case 'Number Series': {
+      if(/wrong number/i.test(stem)){
+        const terms = stem.split(':').pop().split(',').map(x=>Number(x.trim()));
+        if(terms.length<5 || terms.some(isNaN)) throw new Error('Wrong-number series: terms not parsed');
+        const cands=[];
+        for(let j=0;j<terms.length;j++){
+          const others = terms.map((t,i)=>[i,t]).filter(([i])=>i!==j);
+          const [p0,p1,p2]=others.slice(0,3);
+          // fit quadratic t = a + b*i + c*i*i through p0,p1,p2
+          const det = (p1[0]-p0[0])*(p2[0]*p2[0]-p0[0]*p0[0]) - (p2[0]-p0[0])*(p1[0]*p1[0]-p0[0]*p0[0]);
+          if(det===0) continue;
+          const b = ((p1[1]-p0[1])*(p2[0]*p2[0]-p0[0]*p0[0]) - (p2[1]-p0[1])*(p1[0]*p1[0]-p0[0]*p0[0]))/det;
+          const c = ((p1[0]-p0[0])*(p2[1]-p0[1]) - (p2[0]-p0[0])*(p1[1]-p0[1]))/det;
+          const a = p0[1]-b*p0[0]-c*p0[0]*p0[0];
+          if(![a,b,c].every(Number.isInteger)) continue;
+          if(others.every(([i,t])=>a+b*i+c*i*i===t) && a+b*j+c*j*j!==terms[j]) cands.push(terms[j]);
+        }
+        if(cands.length!==1) throw new Error('Wrong-number series: '+cands.length+' candidates');
+        return cands[0];
+      }
+      const parts=stem.split(':').pop().split(',').map(x=>x.trim()); const terms=parts.map(p=>p==='?'?null:Number(p)); const r=solveSeries(terms, options); if(r.error) throw new Error(r.error); return r.value;
+    }
     case 'Percentage': return solvePercentage(stem);
     case 'Profit & Loss': return solveProfitLoss(stem);
     case 'Simple & Compound Interest': return solveInterest(stem);
