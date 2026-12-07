@@ -11,7 +11,7 @@ const fs = require('fs');
 const { sha, isDuplicate, historyEntry, NAMES } = require('./fingerprint');
 const { verifyBank, solveQuestion, answerMatches, bankFromHtml, QUANT_TOPICS, REASON_TOPICS } = require('./verify_questions');
 
-const GENERATOR_VERSION = '2.0.0';
+const GENERATOR_VERSION = '2.1.0';
 function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 let rng;
@@ -2536,15 +2536,18 @@ function generateBank(slot, history){
   for(const topic of [...QUANT_TOPICS, ...REASON_TOPICS]){
     const need = counts[topic];
     const fams = shuffle(FAMILIES[topic]);
-    let made=0; let famIdx=0; let attempts=0;
+    let made=0; let famIdx=0; let attempts=0; let topicModerate=0;
     while(made<need){
-      if(attempts>1500) throw new Error(`Could not generate ${need} new ${topic} questions for ${slot}: family variants exhausted (made ${made}). Add new families/variants before publishing.`);
+      if(attempts>3000) throw new Error(`Could not generate ${need} new ${topic} questions for ${slot}: family variants exhausted (made ${made}). Add new families/variants before publishing.`);
       attempts++;
       const fam = fams[famIdx % fams.length]; famIdx++;
       let cand;
       try { cand = fam(); } catch(e){ continue; }
       if(!cand || !cand.q) continue;
       const dbg = process.env.RRB_DEBUG_REJECT ? (reason)=>console.error('REJECT['+topic+'] '+cand.key+': '+reason+' :: '+cand.q[2].slice(0,110)) : ()=>{};
+      // Difficulty policy (user, 7 Dec 2026): hard-focused bank, no easy questions.
+      if(cand.difficulty==='easy'){ dbg('easy-not-allowed'); continue; }
+      if(cand.difficulty==='moderate' && topicModerate>=(need>=8?3:2) && attempts<1200){ dbg('moderate-cap'); continue; }
       if(usedKeys.has(cand.key)){ dbg('key-used'); continue; }
       const dupHist = isDuplicate({q:cand.q, key:cand.key}, hist);
       if(dupHist.dup){ dbg('dup-history:'+dupHist.reason); continue; }
@@ -2557,6 +2560,7 @@ function generateBank(slot, history){
         if(cand.q[3].filter(o=>answerMatches(expected,o)).length!==1){ dbg('not-unique-option'); continue; }
       } catch(e){ dbg('solver-error:'+e.message); continue; }
       bank.push(cand.q); keys.push(cand.key); usedKeys.add(cand.key);
+      if(cand.difficulty==='moderate') topicModerate++;
       difficulties[cand.difficulty]=(difficulties[cand.difficulty]||0)+1;
       made++;
     }
@@ -2565,7 +2569,7 @@ function generateBank(slot, history){
   const order = shuffle(bank.map((_,i)=>i));
   const questions = order.map(i=>bank[i]);
   const orderedKeys = order.map(i=>keys[i]);
-  const report = verifyBank(questions, hist, {slot, keys: orderedKeys});
+  const report = verifyBank(questions, hist, {slot, keys: orderedKeys, difficulty: difficulties});
   if(!report.ok) throw new Error('Generated bank failed verification:\n'+JSON.stringify(report,null,2));
   return { questions, keys: orderedKeys, difficulties, report };
 }
@@ -2580,7 +2584,7 @@ function main(){
   let existingMeta=null; try{ existingMeta=JSON.parse(fs.readFileSync('weekly-update.json','utf8')); }catch(e){}
   if(existingMeta && existingMeta.slot===slot && !force){
     const existingBank = bankFromHtml(fs.readFileSync('index.html','utf8'));
-    const check = verifyBank(existingBank, history, {slot});
+    const check = verifyBank(existingBank, history, {slot, difficulty: existingMeta.difficulty});
     if(check.ok){ console.log(JSON.stringify({slot, status:'already-published-and-verified', checksum:check.stats.checksum})); return; }
     console.log('Existing bank for '+slot+' failed verification ('+(check.errors.length+check.incorrect.length+check.duplicates.length)+' problems); regenerating.');
   }
@@ -2612,7 +2616,7 @@ function main(){
   const newHtml = html.slice(0,i)+a+'\nconst WEEKLY_QUESTIONS='+JSON.stringify(questions)+';\n'+html.slice(j);
   // sanity: re-parse and re-verify from the written form before touching disk
   const reparsed = bankFromHtml(newHtml);
-  const finalCheck = verifyBank(reparsed, history, {slot, keys});
+  const finalCheck = verifyBank(reparsed, history, {slot, keys, difficulty: difficulties});
   if(!finalCheck.ok) throw new Error('Final verification failed:\n'+JSON.stringify(finalCheck,null,2));
   fs.writeFileSync('index.html', newHtml);
   fs.writeFileSync('weekly-update.json', JSON.stringify(meta,null,2)+'\n');

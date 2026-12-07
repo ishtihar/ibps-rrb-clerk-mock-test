@@ -1047,6 +1047,14 @@ function verifyBank(questions, historyEntries, opts={}){
   if(quant!==50||reasoning!==50) errors.push(`section split is Quant ${quant} / Reasoning ${reasoning}, expected 50/50`);
   for(const t of ALL_TOPICS){ const c=topicCounts[t]||0; if(c<5||c>10) errors.push(`topic ${t} has ${c} questions (expected 5-10, all 14 topics covered)`); }
   idxDist.forEach((c,i)=>{ if(c<12||c>38) errors.push(`answer index ${i} used ${c} times (expected balanced 12-38)`); });
+  // Difficulty policy (user, 7 Dec 2026): hard-focused bank, no easy questions.
+  const diff = opts.difficulty || null;
+  if(diff){
+    const e=diff.easy||0, m=diff.moderate||0, d=diff.difficult||0;
+    if(e!==0) errors.push(`difficulty policy violated: easy count is ${e}, expected 0 (hard-focused bank, no easy questions)`);
+    if(d<60) errors.push(`difficulty policy violated: difficult count is ${d}, expected at least 60`);
+    if(e+m+d!==(questions||[]).length) errors.push('difficulty counts do not sum to question count');
+  }
   const checksum = sha(JSON.stringify(questions));
   return { ok: errors.length===0 && incorrect.length===0 && duplicates.length===0, errors, incorrect, duplicates,
     stats:{ total:(questions||[]).length, quant, reasoning, topics:topicCounts, answerIndexDistribution:idxDist, checksum } };
@@ -1065,8 +1073,9 @@ if(require.main===module){
   else { questions = bankFromHtml(fs.readFileSync('index.html','utf8')); try{ meta=JSON.parse(fs.readFileSync('weekly-update.json','utf8')); }catch(e){} }
   let history=[]; try{ history=JSON.parse(fs.readFileSync('question-history.json','utf8')).entries||[]; }catch(e){}
   const slot = slotArg || meta?.slot || null;
-  const report = verifyBank(questions, history, {slot});
+  const report = verifyBank(questions, history, {slot, difficulty: meta?.difficulty});
   if(meta){
+    if(!meta.difficulty) report.errors.push('weekly-update.json difficulty missing');
     if(meta.question_count!==questions.length) report.errors.push('weekly-update.json question_count does not match bank');
     if(meta.checksum && meta.checksum!==report.stats.checksum) report.errors.push('weekly-update.json checksum does not match bank checksum');
     if(meta.quant_count!==undefined && meta.quant_count!==report.stats.quant) report.errors.push('weekly-update.json quant_count mismatch');
