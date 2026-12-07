@@ -2741,20 +2741,146 @@ const paperBloodFamilies = [
     return buildQ(R,'Blood Relation',stem, ans, distractors, expl,
       `blood:paper-family-puzzle-${L.join('')}-${kind}-${ans}`,'difficult'); },
 ];
+const paperProfitLossFamilies2 = [
+  ()=>{ const M=pick([25,30,40,50,60]); const P=pick([4,10,12,15,20,25]); const disc=(1-(100+P)/(100+M))*100; if(!Number.isInteger(disc)||disc<=0) return null;
+    return buildQ(Q,'Profit & Loss',`A shopkeeper marks his goods ${M}% above the cost price and earns a profit of ${P}%. Find the discount percentage allowed by him.`, fmt(disc), numOptions(disc,[2,-2,4,-4]).slice(1),
+      `Step 1: Let the cost price be Rs. 100, so the marked price is Rs. ${100+M}. Step 2: With ${P}% profit, the selling price is Rs. ${100+P}. Step 3: Discount percent = (${100+M} − ${100+P}) ÷ ${100+M} × 100 = ${disc}%. Therefore, the answer is ${disc}.`,
+      `profitloss:paper-markup-discount-${M}-${P}`,'difficult'); },
+  ()=>{ const CP=pick([400,500,600,800,1000,1200,1500,2000]); const D=pick([10,20,25,40]); const P=pick([10,20,25,50]); const mp=CP*(100+P)/(100-D); if(!Number.isInteger(mp)) return null;
+    return buildQ(Q,'Profit & Loss',`At what price should he mark an article costing Rs. ${CP} so that after allowing a discount of ${D}% he earns a profit of ${P}%?`, fmt(mp), numOptions(mp,[20,-20,40,-40]).slice(1),
+      `Step 1: Required selling price = ${CP} × ${100+P} ÷ 100 = Rs. ${CP*(100+P)/100}. Step 2: This selling price is ${100-D}% of the marked price. Step 3: Marked price = ${CP*(100+P)/100} × 100 ÷ ${100-D} = Rs. ${mp}. Therefore, the answer is ${mp}.`,
+      `profitloss:paper-mark-price-${CP}-${D}-${P}`,'difficult'); },
+  ()=>{ const SP=pick([990,1200,1500,1800,2400,3000]); const P=pick([10,20,25]); const L=pick([10,20,25]); const total=SP*100/(100+P)+SP*100/(100-L); if(!Number.isInteger(total)) return null;
+    return buildQ(Q,'Profit & Loss',`Two articles are sold at Rs. ${SP} each, one at a profit of ${P}% and the other at a loss of ${L}%. Find the total cost price of both articles.`, fmt(total), numOptions(total,[50,-50,100,-100]).slice(1),
+      `Step 1: Cost price of the first article = ${SP} × 100 ÷ ${100+P} = Rs. ${SP*100/(100+P)}. Step 2: Cost price of the second article = ${SP} × 100 ÷ ${100-L} = Rs. ${SP*100/(100-L)}. Step 3: Total cost price = ${SP*100/(100+P)} + ${SP*100/(100-L)} = Rs. ${total}. Therefore, the answer is ${total}.`,
+      `profitloss:paper-two-articles-cp-${SP}-${P}-${L}`,'difficult'); },
+  ()=>{ const CP1=pick([800,1000,1200,1500,2000]); const CP2=pick([600,900,1000,1400,1800]); const P=pick([10,15,20,25]); const L=pick([5,10,15,20]); const net=CP1*P/100-CP2*L/100; if(!Number.isInteger(net)||net<=0) return null;
+    return buildQ(Q,'Profit & Loss',`Two articles are bought at Rs. ${CP1} and Rs. ${CP2}. The first is sold at a profit of ${P}% and the second at a loss of ${L}%. Find the net profit in rupees.`, fmt(net), numOptions(net,[10,-10,20,-20]).slice(1),
+      `Step 1: Profit on the first article = ${P}% of ${CP1} = Rs. ${CP1*P/100}. Step 2: Loss on the second article = ${L}% of ${CP2} = Rs. ${CP2*L/100}. Step 3: Net profit = ${CP1*P/100} − ${CP2*L/100} = Rs. ${net}. Therefore, the answer is ${net}.`,
+      `profitloss:paper-two-articles-net-${CP1}-${CP2}-${P}-${L}`,'difficult'); },
+  ()=>{ const MP=pick([800,1000,1200,1500,2000,2500]); const d1=pick([10,20,25]), d2=pick([5,10,15,20]); const disc=MP-MP*(1-d1/100)*(1-d2/100); if(!Number.isInteger(disc)) return null;
+    return buildQ(Q,'Profit & Loss',`An article marked at Rs. ${MP} is sold after two successive discounts of ${d1}% and ${d2}%. Find the total discount amount in rupees.`, fmt(disc), numOptions(disc,[10,-10,20,-20]).slice(1),
+      `Step 1: After the first discount, price = ${MP} × ${100-d1} ÷ 100 = Rs. ${MP*(100-d1)/100}. Step 2: After the second discount, price = ${MP*(100-d1)/100} × ${100-d2} ÷ 100 = Rs. ${MP*(1-d1/100)*(1-d2/100)}. Step 3: Total discount = ${MP} − ${MP*(1-d1/100)*(1-d2/100)} = Rs. ${disc}. Therefore, the answer is ${disc}.`,
+      `profitloss:paper-successive-discount-${MP}-${d1}-${d2}`,'difficult'); },
+];
+const paperInterestFamilies = [
+  ()=>{ const P=pick([5000,8000,10000,12000,15000,20000,25000]); const r=pick([5,8,10,12,15,20]); const diff=P*Math.pow(r/100,2)*(300+r)/100; if(!Number.isInteger(diff)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`Find the difference between compound interest and simple interest on Rs. ${P} at ${r}% per annum for 3 years.`, fmt(diff), numOptions(diff,[10,-10,20,-20]).slice(1),
+      `Step 1: Simple interest for 3 years = ${P} × ${r} × 3 ÷ 100 = Rs. ${P*r*3/100}. Step 2: Compound interest = ${P} × [(1 + ${r}/100)³ − 1] = Rs. ${Math.round(P*(Math.pow(1+r/100,3)-1)*100)/100}. Step 3: Difference = ${Math.round(P*(Math.pow(1+r/100,3)-1)*100)/100} − ${P*r*3/100} = Rs. ${diff}. Therefore, the answer is ${diff}.`,
+      `interest:paper-ci-si-3yr-${P}-${r}`,'difficult'); },
+  ()=>{ const P=pick([8000,10000,16000,20000,25000,40000]); const r=pick([8,10,12,16,20]); const t=pick([1,2]); const amt=P*Math.pow(1+r/200,2*t); if(!Number.isInteger(amt)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`Find the amount on Rs. ${P} at ${r}% per annum compounded half-yearly for ${t} year${t>1?'s':''}.`, fmt(amt), numOptions(amt,[50,-50,100,-100]).slice(1),
+      `Step 1: Half-yearly rate = ${r} ÷ 2 = ${r/2}% and number of half-years = ${2*t}. Step 2: Amount = ${P} × (1 + ${r/2}/100)^${2*t}. Step 3: Amount = Rs. ${amt}. Therefore, the answer is ${amt}.`,
+      `interest:paper-half-yearly-${P}-${r}-${t}`,'difficult'); },
+  ()=>{ const P=pick([6000,8000,10000,12000,15000,20000]); const r=pick([10,12,15,20]); const t=pick([2,3]); const ci=P*(Math.pow(1+r/100,t)-1); if(!Number.isInteger(ci)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`Find the compound interest on Rs. ${P} at ${r}% per annum for ${t} years, compounded annually.`, fmt(ci), numOptions(ci,[20,-20,40,-40]).slice(1),
+      `Step 1: Amount after ${t} years = ${P} × (1 + ${r}/100)^${t} = Rs. ${P+ci}. Step 2: Compound interest = Amount − Principal = ${P+ci} − ${P}. Step 3: Compound interest = Rs. ${ci}. Therefore, the answer is ${ci}.`,
+      `interest:paper-ci-annual-${P}-${r}-${t}`,'difficult'); },
+];
+const paperInterestFamilies2 = [
+  ()=>{ const P=pick([5000,8000,10000,12000,15000,20000,25000,40000]); const r1=pick([8,10,12,15,20]); const r2=pick([10,12,15,20,25]); if(r1===r2) return null; const ci=P*(1+r1/100)*(1+r2/100)-P; if(!Number.isInteger(ci)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`Find the compound interest on Rs. ${P} at ${r1}% per annum for the first year and ${r2}% per annum for the second year, compounded annually.`, fmt(ci), numOptions(ci,[20,-20,40,-40]).slice(1),
+      `Step 1: Amount after the first year = ${P} × (1 + ${r1}/100) = Rs. ${P*(1+r1/100)}. Step 2: Amount after the second year = ${P*(1+r1/100)} × (1 + ${r2}/100) = Rs. ${P+ci}. Step 3: Compound interest = ${P+ci} − ${P} = Rs. ${ci}. Therefore, the answer is ${ci}.`,
+      `interest:paper-ci-rate-change-${P}-${r1}-${r2}`,'difficult'); },
+  ()=>{ const T=pick([10000,12000,15000,20000,24000,30000]); const r1=pick([8,10,12,15]), r2=pick([5,6,9,11]); if(r1<=r2) return null; const part=pick([4000,5000,6000,8000,10000,12000]); if(part>=T) return null; const interest=part*r1/100+(T-part)*r2/100; if(!Number.isInteger(interest)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`Rs. ${T} is lent in two parts, one at ${r1}% and the other at ${r2}% simple interest for one year. If the total interest received is Rs. ${interest}, find the amount lent at ${r1}%.`, fmt(part), numOptions(part,[500,-500,1000,-1000]).slice(1),
+      `Step 1: Let the amount at ${r1}% be x, so the amount at ${r2}% is ${T} − x. Step 2: Total interest = x × ${r1}/100 + (${T} − x) × ${r2}/100 = ${interest}. Step 3: Solving gives x = Rs. ${part}. Therefore, the answer is ${part}.`,
+      `interest:paper-two-parts-${T}-${r1}-${r2}-${part}`,'difficult'); },
+  ()=>{ const P=pick([5000,8000,10000,12000,15000,20000,25000]); const r=pick([5,8,10,12,15,20]); const t=pick([2,3]); const A=P*Math.pow(1+r/100,t); if(!Number.isInteger(A)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`A sum amounts to Rs. ${A} in ${t} years at ${r}% per annum compound interest. Find the principal.`, fmt(P), numOptions(P,[100,-100,200,-200]).slice(1),
+      `Step 1: Amount = Principal × (1 + ${r}/100)^${t}. Step 2: ${A} = Principal × ${fmt(Math.pow(1+r/100,t))}. Step 3: Principal = ${A} ÷ ${fmt(Math.pow(1+r/100,t))} = Rs. ${P}. Therefore, the answer is ${P}.`,
+      `interest:paper-ci-principal-${A}-${r}-${t}`,'difficult'); },
+  ()=>{ const P=pick([4000,6000,8000,10000,12000,15000,20000]); const r=pick([6,8,9,10,12,15]); const mo=pick([8,9,10,15,16,18]); const si=P*r*mo/1200; if(!Number.isInteger(si)) return null;
+    return buildQ(Q,'Simple & Compound Interest',`The simple interest on a principal at ${r}% per annum for ${mo} months is Rs. ${si}. Find the principal.`, fmt(P), numOptions(P,[100,-100,200,-200]).slice(1),
+      `Step 1: Time = ${mo} months = ${mo}/12 years. Step 2: Simple interest = Principal × ${r} × ${mo} ÷ (100 × 12) = ${si}. Step 3: Principal = ${si} × 1200 ÷ (${r} × ${mo}) = Rs. ${P}. Therefore, the answer is ${P}.`,
+      `interest:paper-si-months-principal-${P}-${r}-${mo}`,'difficult'); },
+  ()=>{ const P=pick([5000,8000,10000,12000,15000,20000]); const r=pick([5,6,8,10,12,15]); const y1=pick([2,3]), y2=y1+pick([2,3]); const a1=P+P*r*y1/100, a2=P+P*r*y2/100;
+    return buildQ(Q,'Simple & Compound Interest',`A sum of money amounts to Rs. ${a1} in ${y1} years and Rs. ${a2} in ${y2} years at simple interest. Find the principal.`, fmt(P), numOptions(P,[100,-100,200,-200]).slice(1),
+      `Step 1: Interest for ${y2-y1} years = ${a2} − ${a1} = Rs. ${a2-a1}, so yearly interest = Rs. ${(a2-a1)/(y2-y1)}. Step 2: Interest for ${y1} years = ${y1} × ${(a2-a1)/(y2-y1)} = Rs. ${P*r*y1/100}. Step 3: Principal = ${a1} − ${P*r*y1/100} = Rs. ${P}. Therefore, the answer is ${P}.`,
+      `interest:paper-si-two-amounts-${P}-${r}-${y1}-${y2}`,'difficult'); },
+];
+const paperTimeDistanceFamilies = [
+  ()=>{ const speed=pick([25,30,35,40,45,50]); const tPole=pick([8,10,12,13,15,16,20]); const len=speed*tPole; const plat=pick([100,130,150,200,250,300]); const ans=(len+plat)/speed; if(!Number.isInteger(ans)) return null;
+    return buildQ(Q,'Time & Distance',`A train ${len} m long crosses a pole in ${tPole} seconds. Find the time taken by the train to cross a platform ${plat} m long.`, fmt(ans), numOptions(ans,[1,-1,2,-2]).slice(1),
+      `Step 1: Speed of the train = ${len} ÷ ${tPole} = ${speed} m/s. Step 2: To cross the platform, the train covers ${len} + ${plat} = ${len+plat} m. Step 3: Time = ${len+plat} ÷ ${speed} = ${ans} seconds. Therefore, the answer is ${ans}.`,
+      `timedistance:paper-pole-platform-${len}-${tPole}-${plat}`,'difficult'); },
+  ()=>{ const l1=pick([150,180,200,220,240]), l2=pick([160,200,220,260,300]); const a=pick([36,45,54,60,72]), b=pick([36,45,54,60]); const rel=(a+b)*5/18; const ans=(l1+l2)/rel; if(!Number.isInteger(ans)) return null;
+    return buildQ(Q,'Time & Distance',`Two trains ${l1} m and ${l2} m long run in opposite directions at ${a} km/h and ${b} km/h. In how many seconds will they cross each other?`, fmt(ans), numOptions(ans,[1,-1,2,-2]).slice(1),
+      `Step 1: Relative speed = ${a} + ${b} = ${a+b} km/h = ${a+b} × 5/18 = ${fmt(rel)} m/s. Step 2: Total length to cross = ${l1} + ${l2} = ${l1+l2} m. Step 3: Time = ${l1+l2} ÷ ${fmt(rel)} = ${ans} seconds. Therefore, the answer is ${ans}.`,
+      `timedistance:paper-two-trains-opp-${l1}-${l2}-${a}-${b}`,'difficult'); },
+  ()=>{ const boat=pick([10,12,15,18,20]), stream=pick([2,3,4,5]); if(stream>=boat) return null; const d=pick([36,48,60,72,84,96]); const tD=d/(boat+stream), tU=d/(boat-stream); if(!Number.isInteger(tD)||!Number.isInteger(tU)) return null; const ask=pick(['stream','boat']); const ans=ask==='stream'?stream:boat;
+    return buildQ(Q,'Time & Distance',`A boat travels ${d} km downstream in ${tD} hours and returns upstream in ${tU} hours. Find the speed of the ${ask} in km/h.`, fmt(ans), numOptions(ans,[1,-1,2,-2]).slice(1),
+      `Step 1: Downstream speed = ${d} ÷ ${tD} = ${boat+stream} km/h and upstream speed = ${d} ÷ ${tU} = ${boat-stream} km/h. Step 2: Speed of the boat = (${boat+stream} + ${boat-stream}) ÷ 2 = ${boat} km/h and speed of the stream = (${boat+stream} − ${boat-stream}) ÷ 2 = ${stream} km/h. Step 3: The required speed is ${ans} km/h. Therefore, the answer is ${ans}.`,
+      `timedistance:paper-boat-return-${d}-${boat}-${stream}-${ask}`,'difficult'); },
+];
+const SYL_SETS4=[['roses','flowers','plants','living things'],['novels','books','publications','printed works'],['cars','vehicles','machines','inventions'],['dogs','animals','pets','domestic creatures'],['teachers','educators','professionals','graduates'],['pens','writing tools','stationery items','office supplies'],['trains','vehicles','machines','transport systems'],['mangoes','fruits','foods','farm products']];
+const paperSyllogismFamilies = [
+  ()=>{ const [a,b,c,d]=pick(SYL_SETS4);
+    return sylQ([`All ${a} are ${b}.`,`All ${b} are ${c}.`,`Some ${c} are ${d}.`],[`All ${a} are ${c}.`,`Some ${d} are ${a}.`,`Some ${c} are ${b}.`],'Only I and III follow',['Only I follows','Only II and III follow','All follow'],
+      `Step 1: All ${a} are ${b} and all ${b} are ${c}, so all ${a} are ${c}; conclusion I follows. Step 2: The ${c} that are ${d} need not include any ${a}, so conclusion II does not follow. Step 3: All ${b} are ${c} gives some ${c} are ${b}; conclusion III follows. Therefore, the answer is Only I and III follow.`,
+      `syllogism:paper-three-stmt-all-${a}-${b}-${c}-${d}`,'difficult'); },
+  ()=>{ const [a,b,c,d]=pick(SYL_SETS4);
+    return sylQ([`No ${a} are ${b}.`,`All ${b} are ${c}.`,`Some ${c} are ${d}.`],[`Some ${d} are not ${a}.`,`Some ${c} are not ${a}.`,`No ${a} is ${d}.`],'Only II follows',['Only I follows','Only II and III follow','All follow'],
+      `Step 1: Some ${c} are ${d}, but those ${d} could still be ${a} outside ${b}, so conclusion I does not definitely follow. Step 2: All ${b} are ${c} and no ${b} is ${a}, so the ${c} that are ${b} are not ${a}; conclusion II follows. Step 3: Nothing rules out ${a} being ${d}, so conclusion III does not follow. Therefore, the answer is Only II follows.`,
+      `syllogism:paper-three-stmt-no-${a}-${b}-${c}-${d}`,'difficult'); },
+  ()=>{ const [a,b,c,d]=pick(SYL_SETS4);
+    return sylQ([`Some ${a} are ${b}.`,`All ${b} are ${c}.`,`No ${c} are ${d}.`],[`Some ${a} are not ${d}.`,`Some ${a} are ${c}.`,`All ${a} are ${d}.`],'Only I and II follow',['Only I follows','Only II and III follow','All follow'],
+      `Step 1: Some ${a} are ${b}, all ${b} are ${c} and no ${c} is ${d}, so those ${a} are not ${d}; conclusion I follows. Step 2: The same ${a} are also ${c}, so some ${a} are ${c}; conclusion II follows. Step 3: Conclusion III contradicts conclusion I, so it does not follow. Therefore, the answer is Only I and II follow.`,
+      `syllogism:paper-three-stmt-some-${a}-${b}-${c}-${d}`,'difficult'); },
+];
+const paperInequalityFamilies = [
+  ()=>{ const v=shuffle(['P','Q','R','S','T','U','V']);
+    return ineqQ(`${v[0]} > ${v[1]} ≤ ${v[2]} < ${v[3]} = ${v[4]} > ${v[5]} ≥ ${v[6]}`,[`${v[4]} > ${v[6]}`,`${v[0]} > ${v[4]}`,`${v[1]} < ${v[4]}`],'Only I and III are true',['Only I is true','All are true','None is true'],
+      `Step 1: ${v[4]} > ${v[5]} ≥ ${v[6]} gives ${v[4]} > ${v[6]}, so conclusion I is true. Step 2: ${v[0]} > ${v[1]} ≤ ${v[2]} < ${v[3]} = ${v[4]} does not fix ${v[0]} against ${v[4]}, so conclusion II is not definitely true. Step 3: ${v[1]} ≤ ${v[2]} < ${v[3]} = ${v[4]} gives ${v[1]} < ${v[4]}, so conclusion III is true. Therefore, the answer is Only I and III are true.`,
+      `inequality:paper-long-chain1-${v.join('')}`,'difficult'); },
+  ()=>{ const v=shuffle(['A','B','C','D','E','F','G']);
+    return ineqQ(`${v[0]} ≥ ${v[1]} < ${v[2]} = ${v[3]} > ${v[4]} ≥ ${v[5]} > ${v[6]}`,[`${v[3]} > ${v[6]}`,`${v[0]} > ${v[3]}`,`${v[2]} > ${v[5]}`],'Only I and III are true',['Only I is true','All are true','None is true'],
+      `Step 1: ${v[3]} > ${v[4]} ≥ ${v[5]} > ${v[6]} gives ${v[3]} > ${v[6]}, so conclusion I is true. Step 2: ${v[0]} ≥ ${v[1]} < ${v[2]} = ${v[3]} does not fix ${v[0]} against ${v[3]}, so conclusion II is not definitely true. Step 3: ${v[2]} = ${v[3]} > ${v[4]} ≥ ${v[5]} gives ${v[2]} > ${v[5]}, so conclusion III is true. Therefore, the answer is Only I and III are true.`,
+      `inequality:paper-long-chain2-${v.join('')}`,'difficult'); },
+  ()=>{ const v=shuffle(['J','K','L','M','N','O','P']);
+    return ineqQ(`${v[0]} < ${v[1]} ≤ ${v[2]} = ${v[3]} < ${v[4]} ≥ ${v[5]} = ${v[6]}`,[`${v[0]} < ${v[4]}`,`${v[0]} < ${v[6]}`,`${v[4]} > ${v[2]}`],'Only I and III are true',['Only I is true','All are true','None is true'],
+      `Step 1: ${v[0]} < ${v[1]} ≤ ${v[2]} = ${v[3]} < ${v[4]} gives ${v[0]} < ${v[4]}, so conclusion I is true. Step 2: ${v[6]} = ${v[5]} ≤ ${v[4]}, but ${v[0]} against ${v[6]} cannot be fixed, so conclusion II is not definitely true. Step 3: ${v[2]} = ${v[3]} < ${v[4]} gives ${v[4]} > ${v[2]}, so conclusion III is true. Therefore, the answer is Only I and III are true.`,
+      `inequality:paper-long-chain3-${v.join('')}`,'difficult'); },
+];
+const paperDirectionFamilies = [
+  ()=>{ const trips=[[6,8,10],[9,12,15],[5,12,13],[8,15,17],[12,16,20],[7,24,25]]; const [p,q,hyp]=pick(trips); const startDir=pick(['North','South','East','West']); const turn=pick(['right','left']);
+    const vec={North:[0,1],South:[0,-1],East:[1,0],West:[-1,0]}; const order=['North','East','South','West'];
+    const si=order.indexOf(startDir); const ti=(si+(turn==='right'?1:3))%4; const turnDir=order[ti];
+    const x=vec[startDir][0]*p+vec[turnDir][0]*q, y=vec[startDir][1]*p+vec[turnDir][1]*q;
+    const dirName=(dx,dy)=> dx===0?(dy>0?'North':'South'):dy===0?(dx>0?'East':'West'):(dy>0?'North':'South')+'-'+(dx>0?'East':'West');
+    const dir=dirName(x,y); const ask=pick(['direction','distance']);
+    const stem=`A person walks ${p} km towards the ${startDir}, then turns ${turn} and walks ${q} km straight. ${ask==='direction'?'In which direction is the person from the starting point?':'What is the shortest distance from the starting point?'}`;
+    const ans= ask==='direction'?dir:fmt(hyp)+' km'; const distractors= ask==='direction'? shuffle(['North','South','East','West','North-East','North-West','South-East','South-West'].filter(d=>d!==dir)).slice(0,3) : numOptions(hyp,[1,-1,2],v=>fmt(v)+' km').slice(1);
+    return buildQ(R,'Direction Sense',stem, ans, distractors,
+      `Step 1: The person first walks ${p} km ${startDir}, then turns ${turn} to face ${turnDir} and walks ${q} km. Step 2: The two legs form a right triangle with sides ${p} km and ${q} km, so the shortest distance is the hypotenuse: square root of ${p}² + ${q}² = ${hyp} km. Step 3: The final position lies to the ${dir} of the starting point. Therefore, the answer is ${ans}.`,
+      `direction:paper-turn-walk-${startDir}-${turn}-${p}-${q}-${ask}`,'difficult'); },
+  ()=>{ const startDir=pick(['North','East','South','West']); const d1=ri(6,14), d2=ri(4,10), d3=ri(3,9); const t1=pick(['right','left']); const t2=pick(['right','left']);
+    const order=['North','East','South','West']; const vec={North:[0,1],East:[1,0],South:[0,-1],West:[-1,0]};
+    let fi=order.indexOf(startDir); let x=vec[startDir][0]*d1, y=vec[startDir][1]*d1;
+    fi=(fi+(t1==='right'?1:3))%4; x+=vec[order[fi]][0]*d2; y+=vec[order[fi]][1]*d2;
+    fi=(fi+(t2==='right'?1:3))%4; x+=vec[order[fi]][0]*d3; y+=vec[order[fi]][1]*d3;
+    if(x===0&&y===0) return null;
+    const dirName=(dx,dy)=> dx===0?(dy>0?'North':'South'):dy===0?(dx>0?'East':'West'):(dy>0?'North':'South')+'-'+(dx>0?'East':'West');
+    const dir=dirName(x,y);
+    const stem=`A person walks ${d1} km towards the ${startDir}, turns ${t1} and walks ${d2} km straight, then turns ${t2} and walks ${d3} km straight. In which direction is the person from the starting point?`;
+    return buildQ(R,'Direction Sense',stem, dir, shuffle(['North','South','East','West','North-East','North-West','South-East','South-West'].filter(d=>d!==dir)).slice(0,3),
+      `Step 1: Track each leg: ${d1} km ${startDir}, then after turning ${t1} the person walks ${d2} km, then after turning ${t2} walks ${d3} km. Step 2: Adding the north-south and east-west displacements gives a net displacement of ${Math.abs(y)} km ${y>=0?'north':'south'} and ${Math.abs(x)} km ${x>=0?'east':'west'}. Step 3: So the person is to the ${dir} of the starting point. Therefore, the answer is ${dir}.`,
+      `direction:paper-two-turns-${startDir}-${t1}-${t2}-${d1}-${d2}-${d3}`,'difficult'); },
+];
 /* ================= Assembly ================= */
 const FAMILIES = {
   'Simplification': [...simplificationFamilies, ...paperSimplificationFamilies, ...paperSimplificationFamilies],
   'Number Series': [...numberSeriesFamilies, ...paperNumberSeriesFamilies, ...paperNumberSeriesFamilies],
   'Percentage': [...percentageFamilies, ...paperPercentageFamilies, ...paperPercentageFamilies],
-  'Profit & Loss': [...profitLossFamilies, ...paperProfitLossFamilies, ...paperProfitLossFamilies],
-  'Simple & Compound Interest': interestFamilies,
+  'Profit & Loss': [...profitLossFamilies, ...paperProfitLossFamilies, ...paperProfitLossFamilies2, ...paperProfitLossFamilies, ...paperProfitLossFamilies2],
+  'Simple & Compound Interest': [...interestFamilies, ...paperInterestFamilies, ...paperInterestFamilies2, ...paperInterestFamilies, ...paperInterestFamilies2],
   'Average': [...averageFamilies, ...paperAverageFamilies, ...paperAverageFamilies],
-  'Time & Distance': timeDistanceFamilies,
+  'Time & Distance': [...timeDistanceFamilies, ...paperTimeDistanceFamilies, ...paperTimeDistanceFamilies],
   'Coding-Decoding': [...codingFamilies, ...paperCodingFamilies, ...paperCodingFamilies],
-  'Direction Sense': directionFamilies,
+  'Direction Sense': [...directionFamilies, ...paperDirectionFamilies, ...paperDirectionFamilies],
   'Blood Relation': [...bloodFamilies, ...paperBloodFamilies, ...paperBloodFamilies],
-  'Syllogism': syllogismFamilies,
-  'Inequality': inequalityFamilies,
+  'Syllogism': [...syllogismFamilies, ...paperSyllogismFamilies, ...paperSyllogismFamilies],
+  'Inequality': [...inequalityFamilies, ...paperInequalityFamilies, ...paperInequalityFamilies],
   'Series': [...letterSeriesFamilies, ...paperSeriesFamilies, ...paperSeriesFamilies],
   'Seating Arrangement': [...seatingFamilies, ...paperSeatingFamilies, ...paperSeatingFamilies],
 };

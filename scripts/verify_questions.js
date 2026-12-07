@@ -335,6 +335,8 @@ function solveProfitLoss(stem){
 }
 function solveInterest(stem){
   const n = nums(stem); const s = stem.toLowerCase();
+  { const m = stem.match(/Rs\.? ([\d,]+) at ([\d.]+)% per annum for the first year and ([\d.]+)% per annum for the second year, compounded annually\. Find the compound interest/i);
+    if(m){ const P=Number(m[1].replace(/,/g,'')), r1=Number(m[2]), r2=Number(m[3]); return P*(1+r1/100)*(1+r2/100)-P; } }
   if((s.includes('difference between compound and simple interest') || s.includes('compound interest exceed')) && s.includes('3 years')){ const p=n[0], r=Number(stem.match(/([\d.]+)%/)[1]); return p*Math.pow(r/100,2)*(300+r)/100; }
   if(s.includes('difference between compound and simple interest') || s.includes('how much more compound interest')){ const p=n[0], r=Number(stem.match(/([\d.]+)%/)[1]); return p*(r/100)**2; }
   if(s.includes('two parts') || s.includes('lent in two parts')){ const total=n[0], r1=n[1], r2=n[2], interest=n[3]; return (interest*100 - total*r2)/(r1-r2); }
@@ -431,6 +433,10 @@ function solveAverage(stem){
 }
 function solveTimeDistance(stem){
   const n = nums(stem); const s = stem.toLowerCase();
+  { const m = stem.match(/train ([\d.]+) m long crosses a pole in ([\d.]+) seconds\. Find the time taken by the train to cross a platform ([\d.]+) m long/i);
+    if(m){ const len=Number(m[1]), tPole=Number(m[2]), plat=Number(m[3]); return (len+plat)/(len/tPole); } }
+  { const m = stem.match(/boat travels ([\d.]+) km downstream in ([\d.]+) hours and returns upstream in ([\d.]+) hours\. Find the speed of the (stream|boat)/i);
+    if(m){ const d=Number(m[1]), tD=Number(m[2]), tU=Number(m[3]); return m[4].toLowerCase()==='stream' ? (d/tD-d/tU)/2 : (d/tD+d/tU)/2; } }
   if(s.includes('towards each other') && s.includes('distance from')){ const d=n[0], a=n[1], b=n[2]; return s.includes('station b') ? d*b/(a+b) : d*a/(a+b); }
   if(s.includes('towards each other')){ const d=n[0], a=n[1], b=n[2]; return s.includes('how many hours') ? d/(a+b) : d/(a+b)*60; }
   if(s.includes('chases') && s.includes('how far')){ const vf=n[0], vs=n[1], gap=n[2]; return gap*vf/(vf-vs); }
