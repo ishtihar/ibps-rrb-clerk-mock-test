@@ -1,21 +1,36 @@
 {
   "slot": "2026-12-07-10AM",
-  "generated_at_utc": "2026-12-06T20:46:15.741Z",
+  "date": "2026-12-07",
+  "slot_label": "Morning",
+  "generated_at_utc": "2026-12-07T01:59:54.440Z",
+  "generated_at_ist": "2026-12-07T07:29:54.440+05:30",
+  "generator_version": "2.0.0",
   "question_count": 100,
+  "quant_count": 50,
+  "reasoning_count": 50,
   "topics": {
-    "Simplification": 8,
-    "Number Series": 7,
-    "Percentage": 7,
-    "Profit & Loss": 7,
+    "Series": 7,
+    "Syllogism": 7,
     "Simple & Compound Interest": 7,
     "Average": 7,
+    "Number Series": 7,
     "Time & Distance": 7,
-    "Coding-Decoding": 8,
     "Direction Sense": 7,
-    "Blood Relation": 7,
-    "Syllogism": 7,
+    "Profit & Loss": 7,
+    "Coding-Decoding": 7,
+    "Simplification": 8,
+    "Seating Arrangement": 7,
     "Inequality": 7,
-    "Series": 7,
-    "Seating Arrangement": 7
-  }
+    "Percentage": 7,
+    "Blood Relation": 8
+  },
+  "difficulty": {
+    "easy": 23,
+    "moderate": 43,
+    "difficult": 34
+  },
+  "duplicate_count": 0,
+  "incorrect_count": 0,
+  "history_size_before": 1406,
+  "checksum": "df6de9165afc1dc1c98fd6ae2619641d69a987bd6ed59b6d2eb8dfe07c4493e5"
 }
