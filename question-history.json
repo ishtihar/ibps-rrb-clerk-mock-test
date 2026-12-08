@@ -1,7 +1,7 @@
 {
  "version": 1,
- "updated_at_utc": "2026-12-07T13:14:30.128Z",
- "count": 1806,
+ "updated_at_utc": "2026-12-08T05:11:40.196Z",
+ "count": 1906,
  "entries": [
   {
    "fp": "97c88c189c951554a326ce3f82e19a05309eb93489bc08d10745341a9b251086",
@@ -12644,6 +12644,706 @@
    "topic": "Inequality",
    "slot": "2026-12-07-6PM",
    "stem": "statements o l j m p k n conclusions i o p ii o n iii p j"
+  },
+  {
+   "fp": "127136aac0c88bb796537f7ff8af4b0948548348eb24e0da57bc6c34a89a7e8a",
+   "key": "series:paper-word-arrange-right3-LOG-ANT-SKY-EGG-SUN",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "five # letter words are given log ant sky egg sun if all the words are arranged alphabetically from left to right which word will become third from the right end"
+  },
+  {
+   "fp": "a0e9ec6d5adde79e87115327da9a946f10822f0b709cfac3417abb26b30bcf62",
+   "key": "average:first-multiples-3",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the average of the first # multiples of #"
+  },
+  {
+   "fp": "1a45120650e0a977341220501c2ef30cb39616def93bb2dea708c12a429cd5c9",
+   "key": "percentage:succ-original-salary",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "an employee s salary first increases by # and then decreases by # if the final salary is rs # # find the original salary"
+  },
+  {
+   "fp": "525197f216d15529a57b2797a968772b4c57725b267252c48887b1af5174eb9c",
+   "key": "average:paper-di-scooters-300-160-120-180",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "the table shows the number of cars and scooters sold by four companies a b c and d a cars # scooters # b cars # scooters # c cars # scooters # d cars # scooters # find the average number of scooters sold by all the companies"
+  },
+  {
+   "fp": "480e864b1e3a1315a92ede1d73059d50338fb46091defd919599f00c4daf8a2f",
+   "key": "blood:paper-family-puzzle-BDEFGAC-direct-Grandfather",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "study the information carefully and answer the question given below b is the spouse of d f is the sister of e a is the son of g c is the daughter of e f is the daughter of b e is the son of d g is the wife of e b is the grandfather of a how is b related to a"
+  },
+  {
+   "fp": "ce33325fe9ffa997b3609b2a508481b8dc9b7a9d3fed926311471e66191be680",
+   "key": "profitloss:paper-two-articles-cp-1800-25-25",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "two articles are sold at rs # each one at a profit of # and the other at a loss of # find the total cost price of both articles"
+  },
+  {
+   "fp": "8853240eb7a8de18ebefb0271fb0af184a9e9899e4108cb0a43aee715ba405f0",
+   "key": "average:paper-ages-35-54-7-B",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "the present ages of a and b are in the ratio # # respectively # years ago the ratio of their ages was # # find the present age of b"
+  },
+  {
+   "fp": "62095dd9c3bdc10de7859a24e1357372cf99f2e44eff7832113fa45283679a1e",
+   "key": "coding:paper-sentence-set-phrase3-box-door-cloud-light-kept-house-field-mat",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "box door cloud light is coded as ab vw xy ym door kept house is coded as mn uy ym cloud kept field mat is coded as ir lm ab mn house field box is coded as ir xy uy what is the code for box kept field"
+  },
+  {
+   "fp": "1c873baf41200174354426a1713befe8a3dbe7635170a1b1db632b8786d5d76b",
+   "key": "coding:opposite-letters:KITTEN",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "in a code language each letter is replaced by its opposite letter in the alphabet a becomes z b becomes y and so on what is the code for kitten"
+  },
+  {
+   "fp": "614e0e41a0af28124330373737fcf43712e67f3384775a4f8f069bb18fda2058",
+   "key": "seating:linear-south-7-left-d9718476",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "seven people a b c d e f g sit in a row facing south clues # b sits second to the left of a # e sits second to the right of c # e and f sit at the two ends # b sits in the middle # c sits second to the right of d who sits immediately to the left of b"
+  },
+  {
+   "fp": "4cc099a933fa08b5c62137f0aabc48129aa8bc5946d50d4d066e511b356fad45",
+   "key": "percentage:paper-population-25000-10-20",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "the population of a town increases by # in the first year and decreases by # in the next year if the present population is # find the population after two years"
+  },
+  {
+   "fp": "874d74a0a8ca7ca7aa65760367cf04010af01ef4ee497aded6a4ceec7fdc1556",
+   "key": "time-distance:meeting-distance-from-start",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "two cars start from places # km apart and move towards each other at # km h and # km h at what distance from the first car s starting point will they meet"
+  },
+  {
+   "fp": "d6ef598308443f1ef123043add8f541ad5fd5bec4cf7eee84672ac5653d88524",
+   "key": "series:paper-wrong-quadratic-5-4-3-2--2",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the wrong number in the series # # # # # #"
+  },
+  {
+   "fp": "865fd4da0b62d5b109944eccc655dd7ad65e876e216cc2a516bfc3145799f287",
+   "key": "direction:turns-distance3-East-left-right",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "a person facing east walks # km straight turns left walks # km straight turns right and walks # km straight find the shortest distance from the starting point"
+  },
+  {
+   "fp": "6bba7bbece77224703a931aec5f3f88a6657f2cc303a81e20b7139b8979eaf80",
+   "key": "seating:circular-6-second-right-1cdb3495",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "six people a b c d e f sit around a circular table facing the centre clues # f sits immediately to the left of a # c sits immediately between d and b # a sits second to the right of b who sits second to the right of d"
+  },
+  {
+   "fp": "05e55ee717fd1fd7fbbe5960c0447f63ef30551156a62b51d4c0a6c16edb363f",
+   "key": "blood:paper-family-puzzle-FCGEABD-direct-Daughter",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "study the information carefully and answer the question given below e is the sister of g b is the son of a a is the wife of g e is the daughter of f d is the daughter of g f is the spouse of c f is the grandfather of b g is the son of c how is e related to f"
+  },
+  {
+   "fp": "aba5549e173165b51d324855f7f3f209628d73171f7cc1e837a072a49a652a1a",
+   "key": "direction:paper-two-turns-North-left-right-7-10-5",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "a person walks # km towards the north turns left and walks # km straight then turns right and walks # km straight in which direction is the person from the starting point"
+  },
+  {
+   "fp": "9e7c70711303214460c7785069a4b219482f4897b07bf6957797b694f4df534d",
+   "key": "percentage:paper-population-12000-10-20",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "the population of a town increases by # in the first year and decreases by # in the next year if the present population is # find the population after two years"
+  },
+  {
+   "fp": "34a1ea7f1789af387420930f6736c02ee39116250cb262fd201185a55f0a7cfa",
+   "key": "timedistance:paper-two-trains-opp-240-260-36-36",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "two trains # m and # m long run in opposite directions at # km h and # km h in how many seconds will they cross each other"
+  },
+  {
+   "fp": "44144c5c8f204c4813bb873e959c1f1c2a557891a1b58267bb6c5bb61f713232",
+   "key": "blood:paper-family-puzzle-GEAFBDC-direct-Sister-in-law",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "study the information carefully and answer the question given below d is the son of b f is the daughter of g g is the spouse of e b is the wife of a c is the daughter of a f is the sister of a g is the grandfather of d a is the son of e how is b related to f"
+  },
+  {
+   "fp": "eeae98a391c91dd7b832a7ce9ebddef391d6668cc509b1f25be550bc03ab7d22",
+   "key": "coding:paper-sentence-set-pair-kept-cloud-stone-river-house-box-glasses-green",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "kept cloud stone river is coded as ym no pq ef cloud house box is coded as re lm no stone house glasses green is coded as ef lm st qr box glasses kept is coded as ym st re which pair of words is coded as ef st"
+  },
+  {
+   "fp": "82d4820d66a2f17b1e97e61b3555df685f69287c2bf8e878288fca1d57f8746a",
+   "key": "profitloss:paper-two-articles-cp-3000-25-25",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "two articles are sold at rs # each one at a profit of # and the other at a loss of # find the total cost price of both articles"
+  },
+  {
+   "fp": "f316e57a5f751f4aadeca51e793513fda94aeb785c54a6089de3bdec257481c6",
+   "key": "simplification:paper-sq-mixed-11-77-14-7",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # # # find the value of"
+  },
+  {
+   "fp": "7460ecb2ff08b23c344bfb3734ebff7db080d6bd00522c735819e54228cb74f4",
+   "key": "series:paper-alt-square-diffs-58-3",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next number in the series # # # # #"
+  },
+  {
+   "fp": "824f2a3df084e3aa8e0131810dea825215b6cca0764baeae91f2be3fc9168ebe",
+   "key": "percentage:paper-di-males-pct-C-D-300-75",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "the table shows the number of males and females in four companies a b c and d a males # females # b males # females # c males # females # d males # females # males in company c is what percentage of males in company d"
+  },
+  {
+   "fp": "8faeb7e2f7138887749bb8763d836731aad38415d9c26b6ac4ac1f84a13971ca",
+   "key": "seating:paper-height-DFCAEB-shorterCount-178",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "six persons a b c d e and f have different heights in cm d is taller than f f is taller than c c is taller than a a is taller than e e is taller than b c is taller than e but shorter than d the height of the #nd tallest person is # cm the third shortest person is # cm how many persons are shorter than f"
+  },
+  {
+   "fp": "5d14397d86375ed1f53a037c89256a4996452270de084cbd959940d96860f4e5",
+   "key": "direction:shadow-side-evening-East",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "in the evening a person is facing east on which side of the person does the shadow fall"
+  },
+  {
+   "fp": "e8588c9740e156c2c2f28555748336f22efa3dc64ea0b3306d1229383303ac66",
+   "key": "syllogism:some-no-banks",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements some banks are financial institutions no financial institutions are organisations conclusions i some banks are not organisations ii no banks is organisations"
+  },
+  {
+   "fp": "09f2197088dc0a2f8a64e6667512f6acaf98df7790c12e6c3ab809e07bba4316",
+   "key": "blood:coded-expression-sister-mother",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "in a code language a b means a is the sister of b a b means a is the father of b a b means a is the mother of b a b means a is the brother of b in the expression p q r how is p related to r"
+  },
+  {
+   "fp": "ef4da0aea9fc429b1cafabfbeda789772acb5ef82766a4d1a53fa1dfb140773a",
+   "key": "syllogism:some-not-all-poems",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements some poems are not literary works all poems are publications conclusions i some publications are not literary works ii some publications are poems"
+  },
+  {
+   "fp": "17598db0370694937ea17a3a68013eaea3104bd343ff31256e08bb13615b8604",
+   "key": "blood:paper-family-puzzle-CFDEABG-direct-Granddaughter",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "study the information carefully and answer the question given below c is the spouse of f e is the sister of d e is the daughter of c b is the son of a d is the son of f a is the wife of d g is the daughter of d c is the grandfather of b how is g related to f"
+  },
+  {
+   "fp": "94768cdec24335f4a882e00fdb8facc52c17c57af62dc31323912d1ae57f793d",
+   "key": "blood:coded-expression-mother-brother",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "in a code language a b means a is the sister of b a b means a is the father of b a b means a is the mother of b a b means a is the brother of b in the expression p q r how is p related to r"
+  },
+  {
+   "fp": "536036ca3d70db32245ef45f61c11eb9a75f949a7dd00fd94a03277048e266c5",
+   "key": "number-series:sum-previous-two-1-4",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next number # # # # #"
+  },
+  {
+   "fp": "3058ed4ca3ddcf6371fc5fd1b4762d54c2ae31fe4dfc3457a5d4f5f7d8e1ef00",
+   "key": "simplification:paper-decimal-product-28-1.5-3.5-50",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # # # find the value of"
+  },
+  {
+   "fp": "a78b0eaaa662cf271b8ae6c0a5f1ae268870778a7b052a49d09c29ff6127db57",
+   "key": "number-series:mul-sub-3-1",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next number # # # # #"
+  },
+  {
+   "fp": "0a1fc8b84a05d07fb72d90b4721059c12f528dcc36cfecd58da26eb34673689e",
+   "key": "letter-series:doubling-gaps-3",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next letter in the series d e g k s"
+  },
+  {
+   "fp": "c358273c0f8b4ecdeaeefc775be37ad5596be7c5c4a8e546fb8c27f59a2bb233",
+   "key": "seating:circular-outside-8-opposite-477471f7",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "eight people a b c d e f g h sit around a circular table facing outside clues # c sits immediately to the right of a # a and d are not neighbours # c sits second to the right of g # h sits immediately between e and g # e sits immediately to the right of d who sits opposite d"
+  },
+  {
+   "fp": "3fb1d7d8e54428a79271a9bd68dca924c14d75b9d998e4621d0950a084ceabbc",
+   "key": "simplification:powers-sqrt-times-plus",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # #"
+  },
+  {
+   "fp": "15c69504c393cdc9b85c3e461b98721b8380bef86bd45727aed8b73416fefe43",
+   "key": "percentage:paper-di-scooter-pct-A-D-360-160",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "the table shows the number of cars and scooters sold by four companies a b c and d a cars # scooters # b cars # scooters # c cars # scooters # d cars # scooters # scooters sold by a is what percentage of the cars sold by d"
+  },
+  {
+   "fp": "07f56a9bcc9781e749ce4cf73b6b206fc86622813743c8d528129488153ad13c",
+   "key": "percentage:succ-net-population",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "the population of a town increases by # in the first year and decreases by # in the second year find the net change in population"
+  },
+  {
+   "fp": "2e60ce17313048ee6f59972bee469c9d16ce96e6d19991cf793f8414e9485d8c",
+   "key": "series:paper-letter-pairs-WEATHER",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "in the word weather how many pairs of letters have the same number of letters between them in the word as in the english alphabet"
+  },
+  {
+   "fp": "5372489acf2ca9bb109e5b12248f55a8f97f20e77eac81d898a309828250414a",
+   "key": "series:paper-alt-prime-diffs-84-1",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next number in the series # # # # #"
+  },
+  {
+   "fp": "a7930671c6e0fe3444e295b178472e85d9046a9cca92e322a6f55384fa43ccd5",
+   "key": "interest:si-rate-change-3-2",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "a sum of rs # # is invested at # per annum simple interest for # years and then at # per annum simple interest for # years find the total interest earned"
+  },
+  {
+   "fp": "07f095e5bd2959dceb43e75312dad9b5e68e216ee6dd67a30df107bdcb80b12b",
+   "key": "percentage:paper-di-defective-D-40-240-400-260-120",
+   "topic": "Percentage",
+   "slot": "2026-12-08-10AM",
+   "stem": "the table shows the number of cars and scooters sold by four companies a b c and d a cars # scooters # b cars # scooters # c cars # scooters # d cars # scooters # out of the total cars sold by d # of the cars are defective find the number of non defective cars sold by d"
+  },
+  {
+   "fp": "0398f91e84eeed6f40d86b04f4237175a88180b7bbc460e9d1f551eb8102ac16",
+   "key": "series:paper-alt-square-diffs-115-4",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next number in the series # # # # #"
+  },
+  {
+   "fp": "4bb04240d9cc73ffd5c9726d0a6a28322f5f9acd52560297920a700c52411d23",
+   "key": "timedistance:paper-pole-platform-600-12-150",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "a train # m long crosses a pole in # seconds find the time taken by the train to cross a platform # m long"
+  },
+  {
+   "fp": "365ed7336a09d88415f2fa7d3d97f45e756feb676a375d6f342458b6b61832b1",
+   "key": "average:paper-di-scooters-300-200-400-420",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "the table shows the number of cars and scooters sold by four companies a b c and d a cars # scooters # b cars # scooters # c cars # scooters # d cars # scooters # find the average number of scooters sold by all the companies"
+  },
+  {
+   "fp": "02d3a2502061cfed4e17126fe2bbe3f5523656949a03e879d725dd6a5406d9f4",
+   "key": "series:paper-odd-one-out-2-LNQ",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the odd one out moq oqs ikm ceg lnq"
+  },
+  {
+   "fp": "bbe2f6930a442dc768cc75b5701094a946040fecdbc3b25f70a1c1d1e1aa814a",
+   "key": "inequality:paper-long-chain3-OMLJKNP",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements o m l j k n p conclusions i o k ii o p iii k l"
+  },
+  {
+   "fp": "69f19339c3f73c207f1558459e45e2bb1d218e44523db6bd120212a5ded0b4f8",
+   "key": "direction:two-persons-ws-en",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "a walks # km west and # km south b walks # km east and # km north in which direction is b from a"
+  },
+  {
+   "fp": "9683be1999b020be5c719bd3ae238db330b62ab4f3f467a5be0b776db888ad04",
+   "key": "coding:alternate-shift-3-3:SCHOOL",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "in a code language alternate letters are shifted # places forward and # places backward starting with a forward shift what is the code for school"
+  },
+  {
+   "fp": "ca7d2fd4d4cccdf58d9c599b628d95c28d708e59fd04c12fca3665f59999ab16",
+   "key": "timedistance:paper-two-trains-opp-220-260-54-54",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "two trains # m and # m long run in opposite directions at # km h and # km h in how many seconds will they cross each other"
+  },
+  {
+   "fp": "2f4004f7a7343d21a4624a9551a3e7fff0d3bced470d49cdac0a74375cbd590e",
+   "key": "blood:chain-daughter-husband-daughter",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "@ says @ is my daughter s husband s daughter how is @ related to @"
+  },
+  {
+   "fp": "789081356780773fe741f6944d8218ae2f53d0dcd2b81d343e6731eda60b3c30",
+   "key": "timedistance:paper-pole-platform-200-8-300",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "a train # m long crosses a pole in # seconds find the time taken by the train to cross a platform # m long"
+  },
+  {
+   "fp": "52672b5cd1ef16f311a087fd68a8661637fc5862d857e1dcbeca0d888a902d78",
+   "key": "letter-series:gap-increasing-3",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the next letter in the series e h n w i"
+  },
+  {
+   "fp": "e67f0b78d9f1665a3871d7dd3a0e0f45576c5730b3d99fa6d86aeec070482bff",
+   "key": "inequality:generic->≤≤-1≥3-3<0",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements c e a d conclusions i e d ii d c"
+  },
+  {
+   "fp": "5933b3e884356894a94374a8a047c44880882f7e8131aa35761a4965c962869a",
+   "key": "interest:paper-si-months-principal-20000-6-8",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "the simple interest on a principal at # per annum for # months is rs # find the principal"
+  },
+  {
+   "fp": "db5cb9d4dbaed10fa0eeb0f18c11eb276300d20241db877e8132e88a85539d45",
+   "key": "interest:si-principal-months-18",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "the simple interest on a sum of money at # per annum for # months is rs # find the principal"
+  },
+  {
+   "fp": "7d36f329aca434e88f6113ba2ed25be58c4dc89e5bbfc231686c674f7c5dde4f",
+   "key": "average:joins-find-person-age",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "the average age of # members of a club is # years when a new member joins the club the average becomes # years find the age of the new member"
+  },
+  {
+   "fp": "f75818ce3ed35fff8113fb465fced1baf223752d1d268ed608e40a225bea1b22",
+   "key": "time-distance:two-trains-find-length",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "two trains running in opposite directions at # km h and # km h cross each other in # seconds if one train is # m long find the length of the other train"
+  },
+  {
+   "fp": "02b79aeadc4f135827a14d9913a4b201270387978feb969d5bcca41907bdad35",
+   "key": "average:paper-mixture-ratio-72-5-1",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "a # litre mixture contains milk and water in the ratio # # how many litres of water should be added to make the ratio of milk to water # #"
+  },
+  {
+   "fp": "8eee358b90d9bf60de14a15c79d953eaeae997a9c60f2e217d38523cfaed618e",
+   "key": "direction:turns-distance-North-left",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "a person facing north walks # km straight turns left and walks # km straight find the shortest distance from the starting point"
+  },
+  {
+   "fp": "1bf542b73639f5411a4215628e43d96e777aabe12f848ee834a578068663131c",
+   "key": "seating:paper-date-CABDFE-whoSlot",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "six persons a b c d e and f were born on two different dates #th and #th of the months march april and may of the same year f was born immediately before e b was born after a d was born after b d was born on #th april who was born on #th may"
+  },
+  {
+   "fp": "b4b84876b9bc02d65974ff11a51c350199de204842d893ba38c9507aa09dae5a",
+   "key": "inequality:paper-long-chain3-KJLMONP",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements k j l m o n p conclusions i k o ii k p iii o l"
+  },
+  {
+   "fp": "334012eddd50223b83a79a6165211d2f0766d6f48e8a5aca79b8fecbacb8a919",
+   "key": "coding:vowel-consonant-3-1:FESTIVAL",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "in a code language vowels are shifted # places forward and consonants # places backward what is the code for festival"
+  },
+  {
+   "fp": "b4f016c7658bc7a3e4d937ecb1ff347cc56ffbba04a07fdd2cfe2b2bf4b14dee",
+   "key": "profit-loss:false-weight",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "a dishonest shopkeeper uses a false weight of # g instead of # kg and sells his goods at the cost price find his profit percentage"
+  },
+  {
+   "fp": "8bc37427bed97e25738a33c264f4e1e7e680cce9ef125c4b844f1593648ae4c8",
+   "key": "syllogism:no-all-chairs",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements no chairs are furniture items all furniture items are household items conclusions i no chairs is household items ii some household items are not chairs"
+  },
+  {
+   "fp": "cc21cce86591fcb0f55c7a2c485d508527accf4cc1595379629a39109ab1c1a4",
+   "key": "inequality:paper-long-chain1-VSUTPQR",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements v s u t p q r conclusions i p r ii v p iii s p"
+  },
+  {
+   "fp": "e28f086c79c59d65004ca02f00734585264f219a1292b3d428be455397dbd3d5",
+   "key": "syllogism:three-conclusions-apples",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements all apples are fruits all fruits are foods some foods are apples conclusions i all apples are foods ii some fruits are apples iii no apples is foods"
+  },
+  {
+   "fp": "00e93d07fb1366c9d6ad284ad7ae884c820f5046224e374cd9af3dc880208d86",
+   "key": "profitloss:paper-two-articles-net-1000-600-20-15",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "two articles are bought at rs # and rs # the first is sold at a profit of # and the second at a loss of # find the net profit in rupees"
+  },
+  {
+   "fp": "6baae6766e73cf0481da9eba8f83044e39e32c90a9d3281712c58b4f3d03a4bc",
+   "key": "simplification:paper-sq-mixed-9-155-14-5",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # # # find the value of"
+  },
+  {
+   "fp": "3066076240b543bfd86ed2941cc276a390d1c7a0a674d8b3efe201dad960c9bb",
+   "key": "series:paper-odd-one-out-4-RV[",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the odd one out eim rv imq kos osw"
+  },
+  {
+   "fp": "609a6bb66a61aae76927174956d60d16cc2cc40384ecbf7ad9820e433526409b",
+   "key": "blood:chain-son-wife-son",
+   "topic": "Blood Relation",
+   "slot": "2026-12-08-10AM",
+   "stem": "@ says @ is my son s wife s son how is @ related to @"
+  },
+  {
+   "fp": "acd4fc7bee28b5c805715fe954855662d465461b486add01085d076c6bbbe92f",
+   "key": "syllogism:all-no-mangoes",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements all mangoes are fruits no fruits are foods conclusions i no mangoes is foods ii some foods are not mangoes"
+  },
+  {
+   "fp": "e5a9dab6e1281348c82ade6aa18c8e51c422f24eaccdc222c2e610a76fccc219",
+   "key": "average:paper-ages-35-72-8-sum",
+   "topic": "Average",
+   "slot": "2026-12-08-10AM",
+   "stem": "the present ages of a and b are in the ratio # # respectively # years ago the ratio of their ages was # # find the sum of their present ages"
+  },
+  {
+   "fp": "43516d1392cd34dea66253130a291ae103cd69e41525525ea6882bc3ed2a7283",
+   "key": "syllogism:three-conclusions-trains",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements all trains are vehicles all vehicles are machines some machines are trains conclusions i all trains are machines ii some vehicles are trains iii no trains is machines"
+  },
+  {
+   "fp": "031d1e40270e6f512927aabb1903d12138cbd3150aac30f5308f01ad4e627647",
+   "key": "inequality:paper-long-chain1-PVRSTUQ",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements p v r s t u q conclusions i t q ii p t iii v t"
+  },
+  {
+   "fp": "f70ef1a1f0b67084d72779f15ef8b121b92cfdb85993e1097898b73ba077c7ee",
+   "key": "profit-loss:markup-discount-profit-percent",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "a shopkeeper marks a shirt # above its cost price and then gives a # discount on the marked price find his profit percentage"
+  },
+  {
+   "fp": "48d7d8b73c4e50fc23854bebc1022b73d24d3be3c127a6281dc1762f2c6dfca2",
+   "key": "inequality:paper-long-chain2-BFAEDCG",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements b f a e d c g conclusions i e g ii b e iii a c"
+  },
+  {
+   "fp": "16a94f478a12bfb95d4bd87de3f5ec3e827cf12bc7d299f086863bc7e6f4d11b",
+   "key": "interest:paper-two-parts-30000-8-6-12000",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "rs # is lent in two parts one at # and the other at # simple interest for one year if the total interest received is rs # find the amount lent at #"
+  },
+  {
+   "fp": "6bd878295545af2eeab4323568b46cf8e6cca72e75c32a49f9d8d4d24ca3672e",
+   "key": "series:paper-word-arrange-letter-SUN-JAM-EAT-RAT-HEN",
+   "topic": "Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "five # letter words are given sun jam eat rat hen if all the words are arranged alphabetically from left to right what is the first letter of the word which is second from the left end"
+  },
+  {
+   "fp": "079f43160e402c6ef78babe8b4bed189dbd7e04d70747b303589c3ce41fa8b63",
+   "key": "seating:linear-north-6-right-88dc4785",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "six people a b c d e f sit in a row facing north clues # a and f sit at the two ends # f sits at an end # f sits second to the right of d # d sits second to the right of b # c sits immediately between d and f who sits immediately to the right of b"
+  },
+  {
+   "fp": "0ab8dd14786726b0f7fa6cf9e609f958edafae9c4309726f08a55157245deb94",
+   "key": "interest:paper-si-months-principal-8000-12-18",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "the simple interest on a principal at # per annum for # months is rs # find the principal"
+  },
+  {
+   "fp": "2fae5c3db5b66624bb2902ff59894cc63b1487377c81f7e556e60cab693c536c",
+   "key": "direction:two-persons-ws-wn",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "a walks # km west and # km south b walks # km west and # km north in which direction is b from a"
+  },
+  {
+   "fp": "00b97aad2e8b4d4944b3f3367a506002e347ac3149a78870f05359fd82d90d31",
+   "key": "series:paper-wrong-quadratic-5-3-1-1-8",
+   "topic": "Number Series",
+   "slot": "2026-12-08-10AM",
+   "stem": "find the wrong number in the series # # # # # #"
+  },
+  {
+   "fp": "284b172c48a076bce206e126610788a812a478d2beb435c09d4914ceedaf61d1",
+   "key": "coding:word-sentences-green",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "sky green river is coded as ka nu su green blue flows is coded as nu lo ta river flows deep is coded as su ta mi what is the code for green"
+  },
+  {
+   "fp": "98005497cec611103b0122370da996d541a8643b7564cae22663a1610acdd340",
+   "key": "simplification:bodmas-nested-bracket-sub",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # # #"
+  },
+  {
+   "fp": "cab73c08394eeddc567943894496bbc5256f571ce454cd1e7617884c9b3e60fa",
+   "key": "interest:si-find-principal-2",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "the simple interest on a sum of money at # per annum for # years is rs # find the principal"
+  },
+  {
+   "fp": "04bc6130204d1304896bbb8d7814f75de77c6d155f8cc36aef009f5b3e93d3ed",
+   "key": "simplification:paper-power2-4-17",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # # find the value of"
+  },
+  {
+   "fp": "0731f58f45df2d5dd2523179ca53eae902305f406a4baa044f3eb4f76391f00d",
+   "key": "direction:distance-only-swen",
+   "topic": "Direction Sense",
+   "slot": "2026-12-08-10AM",
+   "stem": "a cyclist rides # km south then # km west then # km east then # km north how far is the cyclist from the starting point"
+  },
+  {
+   "fp": "ff0e1719f9548517d52cbb0bc62b2e78afde552b80a69ff924672326d46bfcd5",
+   "key": "syllogism:either-or-chairs",
+   "topic": "Syllogism",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements all chairs are furniture items some furniture items are household items conclusions i some chairs are household items ii no chairs is household items"
+  },
+  {
+   "fp": "478d4a10915d984a793274cb9d829499490860d4da700def2377322a9a9ddd21",
+   "key": "coding:decode-shift-6:RIVER",
+   "topic": "Coding-Decoding",
+   "slot": "2026-12-08-10AM",
+   "stem": "in a code language each letter of a word is shifted # places forward in the alphabet decode the code xobkx to find the original word"
+  },
+  {
+   "fp": "dbbb57f00dd672c06db1280d35948f16c4937135e644d10c9131e45dfb6f9260",
+   "key": "inequality:paper-long-chain2-FBGADCE",
+   "topic": "Inequality",
+   "slot": "2026-12-08-10AM",
+   "stem": "statements f b g a d c e conclusions i a e ii f a iii g c"
+  },
+  {
+   "fp": "e6bf01e7edeb7cf3cd4e8eaaea5add9e67ba5f043347c40d191e6c28d034b84e",
+   "key": "interest:paper-si-two-amounts-5000-5-2-4",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "a sum of money amounts to rs # in # years and rs # in # years at simple interest find the principal"
+  },
+  {
+   "fp": "2007988596d7d87cefa255b60f71db131269ae6ebfca94a3e83f5673b04a760f",
+   "key": "profit-loss:sp-n-equals-cp-m-loss-10-8",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "the selling price of # articles is equal to the cost price of # articles find the loss percentage"
+  },
+  {
+   "fp": "bd0de41f13ce5fa61e6b3a31a8c0bce5ab28c7439d48cad4abddcbd6fce1a915",
+   "key": "seating:paper-height-AEDCFB-shorterCount-180",
+   "topic": "Seating Arrangement",
+   "slot": "2026-12-08-10AM",
+   "stem": "six persons a b c d e and f have different heights in cm a is taller than e e is taller than d d is taller than c c is taller than f f is taller than b d is taller than f but shorter than a the height of the #nd tallest person is # cm the third shortest person is # cm how many persons are shorter than d"
+  },
+  {
+   "fp": "2313b46d6db086155701d5f97caeb0fabc219853d0f81b8713ff784f2cef25d6",
+   "key": "timedistance:paper-pole-platform-400-8-250",
+   "topic": "Time & Distance",
+   "slot": "2026-12-08-10AM",
+   "stem": "a train # m long crosses a pole in # seconds find the time taken by the train to cross a platform # m long"
+  },
+  {
+   "fp": "6ffe93322c906cb46d93834b55d56b616a32379dc1be3b53fe32e08415c37458",
+   "key": "interest:paper-si-two-amounts-12000-8-3-6",
+   "topic": "Simple & Compound Interest",
+   "slot": "2026-12-08-10AM",
+   "stem": "a sum of money amounts to rs # in # years and rs # in # years at simple interest find the principal"
+  },
+  {
+   "fp": "058fc2e48a0254b3c7998a156f13d9f029b7b264b27d6c12f2c154605b7f6da1",
+   "key": "simplification:paper-power2-7-25",
+   "topic": "Simplification",
+   "slot": "2026-12-08-10AM",
+   "stem": "# # # find the value of"
+  },
+  {
+   "fp": "f6de87c426b3a8e18116f55ad1add6976b4e68db5fa308c88b583481aa36f764",
+   "key": "profit-loss:buy-get-effective-price-4",
+   "topic": "Profit & Loss",
+   "slot": "2026-12-08-10AM",
+   "stem": "a cap is marked at rs # under a scheme a customer buys # caps and gets # free find the effective price paid per cap"
   }
  ]
 }
