@@ -11,7 +11,7 @@ const fs = require('fs');
 const { sha, isDuplicate, historyEntry, NAMES } = require('./fingerprint');
 const { verifyBank, solveQuestion, answerMatches, bankFromHtml, QUANT_TOPICS, REASON_TOPICS } = require('./verify_questions');
 
-const GENERATOR_VERSION = '2.2.0';
+const GENERATOR_VERSION = '2.2.1';
 function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 let rng;
@@ -2028,12 +2028,13 @@ const directionFamilies = [
       `direction:two-persons-${aDirs.map(d=>d[0]).join('')}-${bDirs.map(d=>d[0]).join('')}`,'difficult'); },
   ()=>{ const vec={north:[0,1],south:[0,-1],east:[1,0],west:[-1,0]}; const dirs=['north','south','east','west'];
     const d1=pick(dirs), d2=pick(dirs), d3=pick(dirs);
-    const pos={B:[0,0]}; pos.A=[pos.B[0]+vec[d1][0], pos.B[1]+vec[d1][1]]; pos.C=[pos.A[0]+vec[d2][0], pos.A[1]+vec[d2][1]]; pos.D=[pos.C[0]+vec[d3][0], pos.C[1]+vec[d3][1]];
+    const a=ri(2,8), c=ri(2,8), d=ri(2,8);
+    const pos={B:[0,0]}; pos.A=[a*vec[d1][0], a*vec[d1][1]]; pos.C=[pos.A[0]+c*vec[d2][0], pos.A[1]+c*vec[d2][1]]; pos.D=[pos.C[0]+d*vec[d3][0], pos.C[1]+d*vec[d3][1]];
     if(pos.D[0]===0&&pos.D[1]===0) throw new Error('retry');
     const ans=dirName(pos.D[0]-pos.B[0], pos.D[1]-pos.B[1]);
-    return buildQ(R,'Direction Sense',`A is ${d1} of B. C is ${d2} of A. D is ${d3} of C. In which direction is D from B?`, ans, shuffle(DIRS8.filter(d=>d!==ans)).slice(0,3),
+    return buildQ(R,'Direction Sense',`A is ${a} km ${d1} of B. C is ${c} km ${d2} of A. D is ${d} km ${d3} of C. In which direction is D from B?`, ans, shuffle(DIRS8.filter(d=>d!==ans)).slice(0,3),
       `Step 1: Place B at the origin. A is ${d1} of B, so A is at (${pos.A[0]}, ${pos.A[1]}). Step 2: C is ${d2} of A, giving C at (${pos.C[0]}, ${pos.C[1]}), and D is ${d3} of C, giving D at (${pos.D[0]}, ${pos.D[1]}). Step 3: From B, D lies towards the ${ans.toLowerCase()}. Therefore, the answer is ${ans}.`,
-      `direction:grid-relations-${d1[0]}${d2[0]}${d3[0]}`,'moderate'); },
+      `direction:grid-relations-${d1[0]}${d2[0]}${d3[0]}-${a}-${c}-${d}`,'moderate'); },
   ()=>{ const legs=shuffle([['north',ri(3,10)],['east',ri(3,10)],['south',ri(1,6)],['west',ri(1,6)]]).slice(0,ri(3,4));
     let x=0,y=0; for(const [d,v] of legs){ if(d==='north')y+=v; if(d==='south')y-=v; if(d==='east')x+=v; if(d==='west')x-=v; }
     if(x===0&&y===0) throw new Error('retry');
@@ -2611,22 +2612,22 @@ const paperCodingFamilies = [
     const kind=pick(['phrase2','phrase3','word','pair']);
     let query, ans, distractors, expl;
     if(kind==='phrase2'){ const ws=[w1,w5]; ans=ws.map(w=>map[w]).join(' '); query=`What is the code for '${ws.join(' ')}'?`;
-      distractors=shuffle([ [map[w0],map[w4]].join(' '), [map[w2],map[w6]].join(' '), [map[w5],map[w1]].join(' '), [map[w3],map[w7]].join(' ') ]).slice(0,3);
+      distractors=shuffle([ [map[w0],map[w4]].join(' '), [map[w2],map[w6]].join(' '), [map[w1],map[w4]].join(' '), [map[w3],map[w7]].join(' ') ]).slice(0,3);
       expl=`Step 1: Compare the sentences to find each word's code: '${w1}' appears in the first and second sentences, giving code '${map[w1]}'. Step 2: '${w5}' appears in the second and fourth sentences, giving code '${map[w5]}'. Step 3: So '${ws.join(' ')}' is coded as '${ans}'. Therefore, the answer is ${ans}.`; }
     else if(kind==='phrase3'){ const ws=[w0,w4,w6]; ans=ws.map(w=>map[w]).join(' '); query=`What is the code for '${ws.join(' ')}'?`;
-      distractors=shuffle([ [map[w1],map[w5],map[w2]].join(' '), [map[w6],map[w0],map[w4]].join(' '), [map[w3],map[w7],map[w1]].join(' '), [map[w2],map[w4],map[w5]].join(' ') ]).slice(0,3);
+      distractors=shuffle([ [map[w1],map[w5],map[w2]].join(' '), [map[w6],map[w0],map[w5]].join(' '), [map[w3],map[w7],map[w1]].join(' '), [map[w2],map[w4],map[w5]].join(' ') ]).slice(0,3);
       expl=`Step 1: Compare the sentences: '${w0}' is common to the first and fourth sentences, so its code is '${map[w0]}'. Step 2: '${w4}' is common to the second and third sentences, so its code is '${map[w4]}', and '${w6}' is common to the third and fourth sentences, so its code is '${map[w6]}'. Step 3: So '${ws.join(' ')}' is coded as '${ans}'. Therefore, the answer is ${ans}.`; }
     else if(kind==='word'){ const c=map[w4]; ans=w4; query=`Which word is coded as '${c}'?`;
       distractors=shuffle(pool.filter(w=>w!==w4)).slice(0,3);
       expl=`Step 1: The code '${c}' appears in the second and third sentences. Step 2: The only word common to the second and third sentences is '${w4}'. Step 3: So '${c}' is the code for '${w4}'. Therefore, the answer is ${ans}.`; }
     else { const cs=[map[w2],map[w6]]; ans=`${w2} ${w6}`; query=`Which pair of words is coded as '${cs.join(' ')}'?`;
-      distractors=shuffle([ `${w0} ${w4}`, `${w6} ${w2}`, `${w1} ${w5}`, `${w3} ${w7}` ]).slice(0,3);
+      distractors=shuffle([ `${w0} ${w4}`, `${w6} ${w4}`, `${w1} ${w5}`, `${w3} ${w7}` ]).slice(0,3);
       expl=`Step 1: '${map[w2]}' appears in the first and third sentences, whose common word is '${w2}'. Step 2: '${map[w6]}' appears in the third and fourth sentences, whose common word is '${w6}'. Step 3: So '${cs.join(' ')}' codes the pair '${ans}'. Therefore, the answer is ${ans}.`; }
     return buildQ(R,'Coding-Decoding',`${sentText}. ${query}`, ans, distractors, expl,
       `coding:paper-sentence-set-${kind}-${pool.join('-')}`,'difficult'); },
 ];
 const paperSeriesFamilies = [
-  ()=>{ const d=pick([2,3,4]); const starts=shuffle([1,3,5,7,9,11,13,15]).slice(0,4); const triples=starts.map(st=>String.fromCharCode(64+st)+String.fromCharCode(64+st+d)+String.fromCharCode(64+st+2*d)); const oddStart=pick([2,4,6,8,10,12,14,16,18]); const odd=String.fromCharCode(64+oddStart)+String.fromCharCode(64+oddStart+d)+String.fromCharCode(64+oddStart+2*d+1); if(triples.includes(odd)) return null;
+  ()=>{ const d=pick([2,3,4]); const starts=shuffle([1,3,5,7,9,11,13,15]).slice(0,4); const triples=starts.map(st=>String.fromCharCode(64+st)+String.fromCharCode(64+st+d)+String.fromCharCode(64+st+2*d)); const oddStart=pick([2,4,6,8,10,12,14,16,18].filter(st=>st+2*d+1<=26)); const odd=String.fromCharCode(64+oddStart)+String.fromCharCode(64+oddStart+d)+String.fromCharCode(64+oddStart+2*d+1); if(triples.includes(odd)) return null;
     const opts=shuffle([...triples.slice(0,3), odd]); const shown=shuffle([...triples, odd]);
     return buildQ(R,'Series',`Find the odd one out: ${shown.join(', ')}`, odd, triples.slice(0,3),
       `Step 1: In ${triples[0]}, the letters increase by ${d} each time (${triples[0][0]} to ${triples[0][1]} is +${d}, ${triples[0][1]} to ${triples[0][2]} is +${d}). Step 2: The same +${d}, +${d} pattern holds for ${triples[1]}, ${triples[2]} and ${triples[3]}. Step 3: In ${odd}, the gaps are +${d} and +${2*d+1-d}, which breaks the pattern. Therefore, the answer is ${odd}.`,
@@ -2948,6 +2949,12 @@ function generateBank(slot, history){
   return { questions, keys: orderedKeys, difficulties, report };
 }
 function main(){
+  // This legacy workflow used to publish and email without waiting for Pages.
+  // Leave the fallback workflow available as a dry run; only the managed task publishes.
+  if(process.env.GITHUB_ACTIONS==='true' && !process.argv.includes('--ci-dry-run')){
+    console.log('Publishing and mail are handled by the managed RRB task; legacy runner made no changes.');
+    return;
+  }
   const args=process.argv.slice(2);
   const slotArg=(args.find(a=>a.startsWith('--slot='))||'').split('=')[1]||process.env.RRB_SLOT||null;
   const force=args.includes('--force');

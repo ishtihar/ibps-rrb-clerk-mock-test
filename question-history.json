@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at_utc": "2026-12-08T11:58:33.233Z",
+ "updated_at_utc": "2026-12-08T13:13:54.027Z",
  "count": 2006,
  "entries": [
   {
@@ -13577,7 +13577,7 @@
    "stem": "the present ages of a and b are in the ratio # # respectively # years ago the ratio of their ages was # # find the present age of b"
   },
   {
-   "fp": "2a6c81e252e72ece062df28cc5d05ad6288fbccacf97667dde2669d66eefdf14",
+   "fp": "ee8e27bf95025c1eae01cc8464f02b35a5a405dfe96605e3742e73b1eb786344",
    "key": "coding:paper-sentence-set-phrase3-kept-pen-brown-table-field-house-water-door",
    "topic": "Coding-Decoding",
    "slot": "2026-12-08-6PM",
@@ -13647,7 +13647,7 @@
    "stem": "two trains # m and # m long run in opposite directions at # km h and # km h in how many seconds will they cross each other"
   },
   {
-   "fp": "8680b8d5e1cc1a1330c1d216c2c26cea93538fd59c61372fba528b6fe88acc09",
+   "fp": "24fef8c6dabdec284d7aba4034f7a3ca8f5224cc279936ac81b4239d89b8761e",
    "key": "coding:paper-sentence-set-phrase2-water-brown-light-book-metal-pen-table-under",
    "topic": "Coding-Decoding",
    "slot": "2026-12-08-6PM",
@@ -13850,11 +13850,11 @@
    "stem": "find the missing letter in the series c e i k m"
   },
   {
-   "fp": "7463dabf6f1387c76c39d015ddca47f5e797aa797d11e74774be2b736408a806",
+   "fp": "d6fb928319ab371d2cddb116579e91c34519e071e9edbab51bbd5d09eb139c96",
    "key": "direction:grid-relations-sew",
    "topic": "Direction Sense",
    "slot": "2026-12-08-6PM",
-   "stem": "a is south of b c is east of a d is west of c in which direction is d from b"
+   "stem": "a is # km south of b c is # km east of a d is # km west of c in which direction is d from b"
   },
   {
    "fp": "9ca00ce504f6d5c326938f752c7fa9d84ed2c1589520f4fb426cbbba62fcbb53",

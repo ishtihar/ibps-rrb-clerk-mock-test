@@ -535,7 +535,7 @@ function solveCoding(stem){
       if(q = s.match(/What is the code for '([^']+)'/)){
         const ws = q[1].split(' ');
         if(ws.some(w=>!map[w])) throw new Error('Coding solver: phrase code not uniquely determined');
-        return ws.map(w=>map[w]).join(' ');
+        return { unorderedTokens: ws.map(w=>map[w]) };
       }
       if(q = s.match(/Which word is coded as '([^']+)'/)){
         if(!rev[q[1]]) throw new Error('Coding solver: code word not uniquely determined');
@@ -544,7 +544,7 @@ function solveCoding(stem){
       if(q = s.match(/Which pair of words is coded as '([^']+)'/)){
         const cs = q[1].split(' ');
         if(cs.some(c=>!rev[c])) throw new Error('Coding solver: pair not uniquely determined');
-        return cs.map(c=>rev[c]).join(' ');
+        return { unorderedTokens: cs.map(c=>rev[c]) };
       }
     }
   }
@@ -609,16 +609,25 @@ function solveDirection(stem){
     if(walk && map[walk[1].toLowerCase()]) return map[walk[1].toLowerCase()][0].toUpperCase()+map[walk[1].toLowerCase()].slice(1);
     throw new Error('Direction solver: coded stem not parsed');
   }
-  // grid relations: A is north of B. C is east of A... direction of C from B
-  if(low.includes('is north of') || low.includes('is south of') || low.includes('is east of') || low.includes('is west of')){
-    const pos = {}; const vec = {north:[0,1],south:[0,-1],east:[1,0],west:[-1,0]};
-    for(const m of s.matchAll(/([A-Z]) is (north|south|east|west) of ([A-Z])/g)){
-      const base = pos[m[3]] || [0,0]; pos[m[3]] = base;
-      pos[m[1]] = [base[0]+vec[m[2]][0], base[1]+vec[m[2]][1]];
+  // Grid relations must state distances; a cardinal relation alone does not imply a unit step.
+  if(/\b[A-Z] is (?:\d+(?:\.\d+)? km )?(?:north|south|east|west) of [A-Z]\b/.test(s)){
+    const vec={north:[0,1],south:[0,-1],east:[1,0],west:[-1,0]};
+    const rel=[...s.matchAll(/\b([A-Z]) is (?:(\d+(?:\.\d+)?) km )?(north|south|east|west) of ([A-Z])\b/g)];
+    if(rel.some(m=>!m[2]||Number(m[2])<=0)) throw new Error('Direction grid: positive distances must be stated');
+    const q=s.match(/direction of ([A-Z]) (?:from|with respect to) ([A-Z])/i)||s.match(/direction is ([A-Z]) from ([A-Z])/i);
+    if(!q) throw new Error('Direction grid: query not parsed');
+    const pos={[q[2]]:[0,0]};
+    for(let i=0;i<rel.length;i++){
+      for(const [,x,len,dir,y] of rel){
+        const [dx,dy]=vec[dir].map(v=>v*Number(len));
+        if(pos[x]&&pos[y]){
+          if(!close(pos[x][0]-pos[y][0],dx)||!close(pos[x][1]-pos[y][1],dy)) throw new Error('Direction grid: inconsistent clues');
+        }else if(pos[y]) pos[x]=[pos[y][0]+dx,pos[y][1]+dy];
+        else if(pos[x]) pos[y]=[pos[x][0]-dx,pos[x][1]-dy];
+      }
     }
-    const q = s.match(/direction of ([A-Z]) (?:from|with respect to) ([A-Z])/i) || s.match(/direction is ([A-Z]) from ([A-Z])/i);
-    if(q && pos[q[1]] && pos[q[2]]) return dirName(pos[q[1]][0]-pos[q[2]][0], pos[q[1]][1]-pos[q[2]][1]);
-    throw new Error('Direction solver: grid query not parsed');
+    if(!pos[q[1]]) throw new Error('Direction grid: points not connected');
+    return dirName(...pos[q[1]]);
   }
   // two named movers: "A walks 5 km north and 3 km east. B walks 2 km south and 4 km east. In which direction is B from A?"
   const twoM = s.match(/In which direction is ([A-Z]) from ([A-Z])\?/);
@@ -977,6 +986,8 @@ function solveLetterSeries(stem, options){
   // paper-style word operations
   if(/odd one out/i.test(stem)){
     const triples = options.map(o=>String(o).trim().toUpperCase());
+    const given=stem.split(':').at(-1).trim().split(/\s*,\s*/);
+    if([...triples,...given].some(t=>!/^[A-Z]{3}$/.test(t))) throw new Error('Letter groups must contain exactly three A–Z letters');
     const pats = triples.map(t=>{ const v=[...t].map(c=>c.charCodeAt(0)); return (v[1]-v[0])+'-'+(v[2]-v[1]); });
     const counts={}; pats.forEach(p=>counts[p]=(counts[p]||0)+1);
     const oddIdx = pats.findIndex(p=>counts[p]===1);
@@ -1240,6 +1251,10 @@ function solveQuestion(q){
 }
 function answerMatches(expected, optionText){
   const opt = String(optionText).trim();
+  if(expected && typeof expected==='object' && 'unorderedTokens' in expected){
+    const key=words=>words.map(w=>w.toLowerCase()).sort().join(' ');
+    return key(expected.unorderedTokens)===key(opt.split(/\s+/));
+  }
   if(expected && typeof expected==='object' && 'pct' in expected){
     const m = opt.match(/([\d.]+)\s*%\s*(profit|loss|discount|increase|decrease)?/i); if(!m) return false;
     const dec = (m[1].split('.')[1]||'').length;
@@ -1278,7 +1293,10 @@ function explanationOk(q, expected){
   for(const g of GENERIC_EXPLANATIONS) if(ex.includes(g)) return 'generic template explanation';
   const sentences = ex.split(/[.;]/).filter(x=>x.trim().length>3);
   if(sentences.length < 2) return 'explanation lacks step-by-step detail';
-  if(typeof expected==='number'){
+  if(expected && typeof expected==='object' && 'unorderedTokens' in expected){
+    const words=ex.toLowerCase().match(/[a-z]+/g)||[];
+    if(!expected.unorderedTokens.every(t=>words.includes(t.toLowerCase()))) return 'explanation does not state all answer tokens';
+  } else if(typeof expected==='number'){
     const vals = nums(ex); if(!vals.some(v=>close(v, expected, Math.max(0.011, Math.abs(expected)*0.001)))) return 'explanation does not state the computed answer value';
   } else if(expected && typeof expected==='object' && 'pct' in expected){
     if(!nums(ex).some(v=>close(v, expected.pct, 0.06))) return 'explanation does not state the computed percentage';
