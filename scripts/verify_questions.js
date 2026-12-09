@@ -604,9 +604,11 @@ function solveDirection(stem){
   // coded directions: north is called east etc.
   if(low.includes('is called')){
     const map = {}; for(const m of s.matchAll(/(north|south|east|west) is called (north|south|east|west)/gi)) map[m[1].toLowerCase()]=m[2].toLowerCase();
-    const target = s.match(/direction (?:is|of)[^.]*\b(north|south|east|west)\b[^.]*called/i);
-    const walk = s.match(/walks? towards the (north|south|east|west)/i);
-    if(walk && map[walk[1].toLowerCase()]) return map[walk[1].toLowerCase()][0].toUpperCase()+map[walk[1].toLowerCase()].slice(1);
+    const walk = s.match(/coded direction "(north|south|east|west)"|walks? towards the (north|south|east|west)/i);
+    const label = (walk?.[1] || walk?.[2])?.toLowerCase();
+    const actual = Object.keys(map).filter(dir=>map[dir]===label);
+    if(Object.keys(map).length===4 && new Set(Object.values(map)).size===4 && actual.length===1)
+      return actual[0][0].toUpperCase()+actual[0].slice(1);
     throw new Error('Direction solver: coded stem not parsed');
   }
   // Grid relations must state distances; a cardinal relation alone does not imply a unit step.
@@ -629,9 +631,12 @@ function solveDirection(stem){
     if(!pos[q[1]]) throw new Error('Direction grid: points not connected');
     return dirName(...pos[q[1]]);
   }
-  // two named movers: "A walks 5 km north and 3 km east. B walks 2 km south and 4 km east. In which direction is B from A?"
+  // Relative displacement of two walkers is unique only with an explicit common origin.
   const twoM = s.match(/In which direction is ([A-Z]) from ([A-Z])\?/);
   if(twoM && (s.match(/walks/g)||[]).length>=2){
+    const start = s.match(/^([A-Z]) and ([A-Z]) start from the same point\./);
+    if(!start || twoM[1]===twoM[2] || ![twoM[1],twoM[2]].every(who=>start.slice(1).includes(who)))
+      throw new Error('Direction solver: both movers must explicitly start from the same point');
     const sim=(who)=>{
       const seg = s.split(new RegExp('\\b'+who+' walks'))[1]; if(!seg) throw new Error('Direction solver: mover segment missing');
       const part = seg.split(/\b[A-Z] walks/)[0];

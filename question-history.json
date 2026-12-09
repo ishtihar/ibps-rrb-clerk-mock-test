@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at_utc": "2026-12-09T11:58:15.361Z",
+ "updated_at_utc": "2026-12-09T12:33:55.865Z",
  "count": 2206,
  "entries": [
   {
@@ -14781,11 +14781,11 @@
    "stem": "six persons a b c d e and f have different heights in cm a is taller than e e is taller than d d is taller than f f is taller than c c is taller than b d is taller than c but shorter than a the height of the #nd tallest person is # cm the third shortest person is # cm how many persons are shorter than e"
   },
   {
-   "fp": "e5e2f22bc30cac54b2ab20229709401af3e1ced8f68c29c32452b70a570902ef",
+   "fp": "a32a3f53c56f8aed1dabc3ce7f1a26b24e36c104423bf86a2710c2667ab2110c",
    "key": "direction:two-persons-sn-ew",
    "topic": "Direction Sense",
    "slot": "2026-12-09-6PM",
-   "stem": "a walks # km south and # km north b walks # km east and # km west in which direction is b from a"
+   "stem": "a and b start from the same point a walks # km south and # km north b walks # km east and # km west in which direction is b from a"
   },
   {
    "fp": "e9b1ee3757c3133721a13fc2002144129267c9dfea388b0b14964b6a87ea108b",
@@ -15152,11 +15152,11 @@
    "stem": "# # # find the value of"
   },
   {
-   "fp": "1e95d7e23e071da2d504376a65eee6c1041556c75b7120437f9681d59dfc5eb3",
+   "fp": "e9eaf0e8aae4d1baadc332f58b0b81d787e3be66427bdd255701c9b3cce08611",
    "key": "direction:two-persons-ns-ew",
    "topic": "Direction Sense",
    "slot": "2026-12-09-6PM",
-   "stem": "a walks # km north and # km south b walks # km east and # km west in which direction is b from a"
+   "stem": "a and b start from the same point a walks # km north and # km south b walks # km east and # km west in which direction is b from a"
   },
   {
    "fp": "43e3d0ab45648e951d20064c9d40e8f0427a9c3abea0bfb8c2aa4e86f7220332",
@@ -15355,11 +15355,11 @@
    "stem": "@ says @ is my father s mother how is @ related to @"
   },
   {
-   "fp": "9db4ab19ac0b2140dade4eb318fdaca18e35aed990ac9862c1c95059f60a13df",
+   "fp": "242a6be43ac1e27770fbad13c45adeec88515469cace329f9a8f48abfb79b2a4",
    "key": "direction:two-persons-en-ns",
    "topic": "Direction Sense",
    "slot": "2026-12-09-6PM",
-   "stem": "a walks # km east and # km north b walks # km north and # km south in which direction is b from a"
+   "stem": "a and b start from the same point a walks # km east and # km north b walks # km north and # km south in which direction is b from a"
   },
   {
    "fp": "104e123858fbae66a0e5e6aec381c3db8243fce484eca3857961d9083bb57204",

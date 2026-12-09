@@ -8,6 +8,14 @@ assert(!answerMatches(expected,'mn vw ir'));
 assert.throws(()=>solveQuestion(['Reasoning','Series','Find the odd one out: EIM, RV[, IMQ, KOS, OSW',['EIM','RV[','IMQ','KOS']]),/A–Z/);
 assert.throws(()=>solveQuestion(['Reasoning','Direction Sense','A is south of B. C is east of A. D is west of C. In which direction is D from B?',[]]),/distances/);
 assert.equal(solveQuestion(['Reasoning','Direction Sense','A is 4 km south of B. C is 6 km east of A. D is 6 km west of C. In which direction is D from B?',[]]),'South');
+const twoWalkers = 'A walks 6 km north and 3 km west. B walks 6 km east and 9 km north. In which direction is B from A?';
+const solveDirection = stem => solveQuestion(['Reasoning','Direction Sense',stem,[]]);
+assert.throws(()=>solveDirection(twoWalkers),/same point/);
+assert.throws(()=>solveDirection('A and C start from the same point. '+twoWalkers),/same point/);
+assert.equal(solveDirection('A and B start from the same point. '+twoWalkers),'North-East');
+const codedDirections = 'In a code language, north is called east, east is called south, south is called west and west is called north. ';
+assert.equal(solveDirection(codedDirections+'A person follows the coded direction "east". In which direction does the person actually walk?'),'North');
+assert.equal(solveDirection(codedDirections+'A man walks towards the east. In which direction does he actually walk?'),'North');
 const html=fs.readFileSync('index.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1].split('let answers=[]')[0];
 function mock(search){
@@ -20,4 +28,4 @@ assert.equal(fresh.set.length,20);assert(fresh.set.every(s=>fresh.source.include
 const meta=JSON.parse(fs.readFileSync('weekly-update.json','utf8'));
 const hist=JSON.parse(fs.readFileSync('question-history.json','utf8'));
 assert(verifyBank(bankFromHtml(html),hist.entries,{slot:meta.slot,difficulty:meta.difficulty}).ok);
-console.log('Regression tests passed: ambiguous tokens, alphabet bounds, direction distances, current bank, latest-only and archive modes.');
+console.log('Regression tests passed: ambiguous tokens, alphabet bounds, direction distances, shared starting points, coded directions, current bank, latest-only and archive modes.');

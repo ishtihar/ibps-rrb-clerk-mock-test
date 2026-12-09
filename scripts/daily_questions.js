@@ -11,7 +11,7 @@ const fs = require('fs');
 const { sha, isDuplicate, historyEntry, NAMES } = require('./fingerprint');
 const { verifyBank, solveQuestion, answerMatches, bankFromHtml, QUANT_TOPICS, REASON_TOPICS } = require('./verify_questions');
 
-const GENERATOR_VERSION = '2.2.1';
+const GENERATOR_VERSION = '2.2.2';
 function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 let rng;
@@ -2010,9 +2010,9 @@ const directionFamilies = [
     return buildQ(R,'Direction Sense',`In the ${morning?'morning':'evening'}, the shadow of a person falls to the person's ${side}. In which direction is the person facing now?`, facing, shuffle(DIRS8.filter(d=>d!==facing)).slice(0,3),
       `Step 1: In the ${morning?'morning':'evening'}, shadows point towards the ${shadowDir.toLowerCase()}. Step 2: The shadow is on the person's ${side}, so the person's ${side} hand points ${shadowDir.toLowerCase()}. Step 3: A person whose ${side} side points ${shadowDir.toLowerCase()} is facing ${facing}. Therefore, the answer is ${facing}.`,
       `direction:shadow-find-facing-${morning?'morning':'evening'}-${side}`,'difficult'); },
-  ()=>{ const rot=pick([1,2,3]); const names=['north','east','south','west']; const map={}; names.forEach((n,i)=>map[n]=names[(i+rot)%4]); const walk=pick(names); const ans=map[walk][0].toUpperCase()+map[walk].slice(1);
-    return buildQ(R,'Direction Sense',`In a code language, north is called ${map.north}, east is called ${map.east}, south is called ${map.south} and west is called ${map.west}. A man walks towards the ${walk}. In which direction does he actually walk?`, ans, shuffle(['North','South','East','West'].filter(d=>d!==ans)).slice(0,3),
-      `Step 1: In the code language, the direction called "${walk}" is the actual ${ans.toLowerCase()}. Step 2: The man walks towards the ${walk} in code language. Step 3: So he actually walks towards the ${ans.toLowerCase()}. Therefore, the answer is ${ans}.`,
+  ()=>{ const rot=pick([1,2,3]); const names=['north','east','south','west']; const map={}; names.forEach((n,i)=>map[n]=names[(i+rot)%4]); const walk=pick(names); const actual=names.find(d=>map[d]===walk); const ans=actual[0].toUpperCase()+actual.slice(1);
+    return buildQ(R,'Direction Sense',`In a code language, north is called ${map.north}, east is called ${map.east}, south is called ${map.south} and west is called ${map.west}. A person follows the coded direction "${walk}". In which direction does the person actually walk?`, ans, shuffle(['North','South','East','West'].filter(d=>d!==ans)).slice(0,3),
+      `Step 1: In the code language, the direction called "${walk}" is the actual ${ans.toLowerCase()}. Step 2: Read the mapping in reverse: "${ans.toLowerCase()}" is renamed "${walk}". Step 3: So the person actually walks towards the ${ans.toLowerCase()}. Therefore, the answer is ${ans}.`,
       `direction:coded-directions-rot${rot}-${walk}`,'moderate'); },
   ()=>{ const vec={north:[0,1],south:[0,-1],east:[1,0],west:[-1,0]};
     const aDirs=shuffle(['north','east','south','west']).slice(0,2), bDirs=shuffle(['north','east','south','west']).slice(0,2);
@@ -2023,7 +2023,7 @@ const directionFamilies = [
     const dx=posB[0]-posA[0], dy=posB[1]-posA[1]; if(dx===0&&dy===0) throw new Error('retry');
     const ans=dirName(dx,dy);
     const fmtLegs=legs=>legs.map(([d,v])=>v+' km '+d).join(' and ');
-    return buildQ(R,'Direction Sense',`A walks ${fmtLegs(aLegs)}. B walks ${fmtLegs(bLegs)}. In which direction is B from A?`, ans, shuffle(DIRS8.filter(d=>d!==ans)).slice(0,3),
+    return buildQ(R,'Direction Sense',`A and B start from the same point. A walks ${fmtLegs(aLegs)}. B walks ${fmtLegs(bLegs)}. In which direction is B from A?`, ans, shuffle(DIRS8.filter(d=>d!==ans)).slice(0,3),
       `Step 1: A's position from the start: ${Math.abs(posA[0])} km ${posA[0]>=0?'east':'west'} and ${Math.abs(posA[1])} km ${posA[1]>=0?'north':'south'}. Step 2: B's position: ${Math.abs(posB[0])} km ${posB[0]>=0?'east':'west'} and ${Math.abs(posB[1])} km ${posB[1]>=0?'north':'south'}. Step 3: Relative to A, B is ${Math.abs(dx)} km ${dx>=0?'east':'west'} and ${Math.abs(dy)} km ${dy>=0?'north':'south'}, which is the ${ans} direction. Therefore, the answer is ${ans}.`,
       `direction:two-persons-${aDirs.map(d=>d[0]).join('')}-${bDirs.map(d=>d[0]).join('')}`,'difficult'); },
   ()=>{ const vec={north:[0,1],south:[0,-1],east:[1,0],west:[-1,0]}; const dirs=['north','south','east','west'];
